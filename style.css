@@ -1,0 +1,712 @@
+/* ==========================================================
+   style.css：ページの「見た目」をすべて決めるファイル
+   テーマ：VIVANT風の「極秘ファイル」と「砂漠の夕日」
+
+   ▼ CSSの基本の形
+     セレクタ { プロパティ: 値; }
+     例） .hero__title { color: red; }
+         「class="hero__title" の箱の文字の色を赤にする」という意味
+   ========================================================== */
+
+
+/* ----------------------------------------------------------
+   1. 変数（何度も使う色やフォントに名前を付けておく）
+   :root はページ全体のこと。ここで決めた値は var(--名前) で使えます。
+   色を変えたいときは、ここを書き換えるだけでページ全体が変わります。
+   ---------------------------------------------------------- */
+:root {
+  --color-bg: #0c0a08;          /* ページ全体の背景（ほぼ黒） */
+  --color-panel: #17130f;       /* 各ファイル（章）の背景 */
+  --color-sand: #c9a46a;        /* 砂漠の砂の色（メインの差し色） */
+  --color-sand-light: #ecd9b0;  /* 明るい砂の色 */
+  --color-red: #c1121f;         /* 警告っぽい赤 */
+  --color-text: #ebe5d9;        /* 文字の色（真っ白より少し黄色寄り） */
+  --color-muted: #8c8273;       /* 目立たせない文字の色 */
+  --color-line: rgba(201, 164, 106, 0.3); /* 細い線の色（砂色を半透明に） */
+  --color-ai: #00e5c8;          /* AI解析画面の青緑 */
+
+  /* 明朝体：重厚なドラマのような雰囲気になります */
+  --font-serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif;
+  /* 等幅フォント：タイプライターや機密文書のような雰囲気になります */
+  --font-mono: "Courier New", "Consolas", monospace;
+}
+
+
+/* ----------------------------------------------------------
+   2. ページ全体の基本設定
+   ---------------------------------------------------------- */
+
+/* すべての箱で「幅・高さに枠線と余白を含めて計算する」設定（サイズ計算が分かりやすくなる） */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;                          /* ブラウザが最初から付けている余白を消す */
+  background-color: var(--color-bg);  /* 背景を黒に */
+  /* 細い横線を繰り返して、古いモニターのような質感を出す */
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0 1px,
+    transparent 1px 3px
+  );
+  color: var(--color-text);           /* 文字の色 */
+  font-family: var(--font-serif);     /* フォント */
+  line-height: 1.8;                   /* 行の高さ（行と行の間隔） */
+}
+
+
+/* ----------------------------------------------------------
+   3. ヒーロー（最初の大きな画面：夕日と砂漠）
+   ---------------------------------------------------------- */
+.hero {
+  position: relative;      /* 中の太陽や砂丘を「この箱を基準に」配置するため */
+  min-height: 100vh;       /* 高さを画面いっぱい（100vh = 画面の高さの100%）に */
+  display: flex;           /* 中身を並べる方法を flex にする */
+  flex-direction: column;  /* 縦に並べる */
+  justify-content: center; /* 縦方向の真ん中に */
+  align-items: center;     /* 横方向の真ん中に */
+  padding: 0 24px 18vh;    /* 内側の余白（上 左右 下）。下を多めにして文字を上に寄せる */
+  text-align: center;
+  overflow: hidden;        /* はみ出した砂丘を切り取って見せない */
+  /* 上から下へ色が変わるグラデーション：夜空 → 夕焼け → 砂 */
+  background: linear-gradient(
+    to bottom,
+    #040302 0%,
+    #1d120b 45%,
+    #6b3a1c 72%,
+    #b9874f 100%
+  );
+}
+
+/* 文字は太陽より前、砂丘より後ろの重なり順に */
+.hero__code,
+.hero__title,
+.hero__sub {
+  position: relative;
+  z-index: 2;              /* z-index：数字が大きいほど手前に表示される */
+}
+
+/* 「TOP SECRET // FILE No.14」の文字 */
+.hero__code {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.4em;   /* 文字と文字の間隔を広げる */
+  color: var(--color-red);
+  animation: fadeUp 1.2s ease both;  /* 下の @keyframes fadeUp の動きを1.2秒で再生 */
+}
+
+/* 大きなタイトル「MOCCHI」 */
+.hero__title {
+  margin: 0;
+  /* clamp(最小, 理想, 最大)：画面の幅に合わせて文字の大きさが自動で変わる */
+  font-size: clamp(3.5rem, 13vw, 9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em;    /* letter-spacing で右にずれた分を戻して中央に見せる */
+  color: var(--color-sand-light);
+  /* 文字の影：赤くぼんやり光る影 ＋ 下に落ちる黒い影 */
+  text-shadow:
+    0 0 30px rgba(193, 18, 31, 0.6),
+    0 4px 0 rgba(0, 0, 0, 0.6);
+  animation: fadeUp 1.6s 0.3s ease both; /* 0.3秒待ってから再生 */
+}
+
+/* サブタイトル */
+.hero__sub {
+  margin: 20px 0 0;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  letter-spacing: 0.15em;
+  animation: fadeUp 1.6s 0.8s ease both;
+}
+
+/* 夕日：四角い箱を丸くして作っている */
+.hero__sun {
+  position: absolute;      /* .hero を基準に、好きな位置へ置く */
+  z-index: 1;
+  left: 50%;
+  bottom: 22%;
+  width: min(46vw, 340px); /* 画面の46%か340pxの、小さい方の幅 */
+  aspect-ratio: 1;         /* 縦横の比率を 1:1（正方形）に */
+  transform: translateX(-50%);  /* 自分の幅の半分だけ左に戻して、ちょうど中央に */
+  border-radius: 50%;      /* 角を50%丸める → 正円になる */
+  /* 中心から外へ広がる円形グラデーション */
+  background: radial-gradient(circle, #ff7b3a 0%, #d2381e 45%, #8f0f14 100%);
+  box-shadow: 0 0 80px 20px rgba(210, 56, 30, 0.45); /* 周りの光 */
+  opacity: 0.85;           /* 少しだけ透けさせる */
+}
+
+/* 砂丘（2つに共通の設定） */
+.hero__dune {
+  position: absolute;
+  z-index: 3;              /* 太陽(1)や文字(2)より手前 */
+  width: 160%;             /* 画面より広くして、端が見えないようにする */
+  height: 38%;
+  /* 上の左右の角だけを大きく丸めて、山の形にする */
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+/* 奥の砂丘（暗めの色） */
+.hero__dune--back {
+  left: -50%;
+  bottom: -8%;
+  background: #8a5a2f;
+}
+
+/* 手前の砂丘（明るめのグラデーション） */
+.hero__dune--front {
+  left: -10%;
+  bottom: -20%;
+  background: linear-gradient(to bottom, var(--color-sand), #7d5a32);
+}
+
+/* 「SCROLL ▼」の文字 */
+.hero__scroll {
+  position: absolute;
+  z-index: 4;              /* 砂丘よりさらに手前 */
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  color: #3a2814;
+  animation: blink 2s infinite;  /* 点滅をくり返す（infinite = 無限） */
+}
+
+
+/* ----------------------------------------------------------
+   4. 本文の入れ物と、各ファイル（章）の共通デザイン
+   ---------------------------------------------------------- */
+
+/* 本文の横幅を最大960pxにして、真ん中に寄せる */
+.container {
+  max-width: 960px;
+  margin: 0 auto;          /* 左右の外側の余白を auto にすると中央寄せになる */
+  padding: 96px 20px 40px;
+}
+
+/* 1つ1つの「極秘ファイル」 */
+.file {
+  position: relative;      /* 左上のタブやハンコの位置の基準にする */
+  margin-bottom: 72px;     /* 次のファイルとの間隔 */
+  padding: 48px clamp(20px, 5vw, 48px);
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); /* 下に落ちる影で、紙が浮いているように */
+}
+
+/* 左上のタブ（「FILE 14-01」など）
+   ::before は、HTMLに書かなくてもCSSだけで作れる「おまけの箱」 */
+.file::before {
+  content: attr(data-file);  /* HTMLの data-file="…" の文字をそのまま表示する */
+  position: absolute;
+  top: -14px;
+  left: 24px;
+  padding: 2px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  background-color: var(--color-sand);
+  color: var(--color-bg);
+}
+
+/* 章の見出し（h2） */
+.section-title {
+  display: flex;
+  flex-wrap: wrap;         /* 入りきらないときは折り返す */
+  align-items: baseline;   /* 文字の下のラインをそろえる */
+  gap: 4px 16px;           /* 中身どうしの間隔（縦 横） */
+  margin: 0 0 32px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);  /* 下線 */
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  letter-spacing: 0.2em;
+  color: var(--color-sand);
+}
+
+/* 見出しの番号（01, 02 …） */
+.section-title__num {
+  padding: 2px 10px;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background-color: var(--color-red);
+}
+
+/* 見出しの日本語部分 */
+.section-title__ja {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+/* 「CLASSIFIED」のハンコ */
+.stamp {
+  position: absolute;
+  top: 36px;
+  right: 28px;
+  margin: 0;
+  padding: 4px 14px;
+  border: 3px solid var(--color-red);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-red);
+  transform: rotate(-12deg);  /* 左に12度かたむける */
+  opacity: 0.85;
+}
+
+
+/* ----------------------------------------------------------
+   5. 01 プロフィール
+   ---------------------------------------------------------- */
+
+/* 写真とデータを横に並べる */
+.profile {
+  display: grid;
+  grid-template-columns: 240px 1fr;  /* 1列目は240px、2列目は残り全部（1fr） */
+  gap: 40px;
+  align-items: start;
+}
+
+.photo {
+  margin: 0;  /* figure タグに最初から付いている余白を消す */
+}
+
+/* ===== AIの解析画面（写真の上に透明な板を何枚も重ねる） ===== */
+
+/* 土台の箱：中の部品はすべてこの箱を基準に配置される */
+.scan {
+  position: relative;      /* ← これがあると、中の absolute の基準になる */
+  aspect-ratio: 1;         /* 正方形 */
+  overflow: hidden;        /* はみ出した部分は見せない */
+  background-color: #000;
+  border: 1px solid var(--color-ai);
+  box-shadow: 0 0 18px rgba(0, 229, 200, 0.35);  /* 周りを青緑にぼんやり光らせる */
+}
+
+/* 写真：見た目だけを加工（元の画像ファイルは変わらない） */
+.scan__img {
+  display: block;          /* 画像の下にできる、すき間を消す */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;       /* 箱いっぱいに、縦横比を保ったまま表示 */
+  /* 白黒にする → コントラストを上げる → 少し暗くする */
+  filter: grayscale(1) contrast(1.35) brightness(0.85);
+}
+
+/* 重ねる板に共通の設定：土台の箱いっぱいに広げる */
+.scan__tint,
+.scan__lines {
+  position: absolute;
+  inset: 0;                /* top/right/bottom/left をすべて 0 にする（＝ぴったり重なる） */
+  pointer-events: none;    /* マウス操作は下の写真に通す */
+}
+
+/* 青緑の色をかぶせる板 */
+.scan__tint {
+  background-color: var(--color-ai);
+  mix-blend-mode: color;   /* 下の写真の「明るさ」は残し、「色」だけを青緑にする */
+  opacity: 0.85;
+}
+
+/* モニターの走査線：2px透明 → 1px暗い線 をくり返す */
+.scan__lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgba(0, 0, 0, 0.35) 2px 3px
+  );
+}
+
+/* 顔認識の枠（四隅のカギ型を入れる箱） */
+.scan__face {
+  position: absolute;
+  top: 14%;
+  left: 18%;
+  width: 66%;
+  height: 80%;
+  animation: lockOn 1.2s ease-out both, blink 2.4s 1.2s infinite;  /* 動きを2つ同時に */
+}
+
+/* 四隅のカギ型：小さな箱に「2辺だけ」枠線を付ける */
+.scan__corner {
+  position: absolute;
+  width: 18%;
+  height: 14%;
+  border: 0 solid var(--color-ai);
+  filter: drop-shadow(0 0 4px var(--color-ai));  /* 線を光らせる */
+}
+.scan__corner--tl { top: 0;    left: 0;  border-top-width: 3px;    border-left-width: 3px; }  /* 左上 */
+.scan__corner--tr { top: 0;    right: 0; border-top-width: 3px;    border-right-width: 3px; } /* 右上 */
+.scan__corner--bl { bottom: 0; left: 0;  border-bottom-width: 3px; border-left-width: 3px; }  /* 左下 */
+.scan__corner--br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; } /* 右下 */
+
+/* 目・鼻・口の解析ポイント（光る小さな四角） */
+.scan__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--color-ai);
+  transform: translate(-50%, -50%);  /* 点の中心を、指定した位置にぴったり合わせる */
+  box-shadow: 0 0 6px var(--color-ai);
+}
+.scan__dot--eye-l { top: 47%; left: 30%; }  /* 左目 */
+.scan__dot--eye-r { top: 45%; left: 61%; }  /* 右目 */
+.scan__dot--nose  { top: 63%; left: 46%; }  /* 鼻 */
+.scan__dot--mouth { top: 82%; left: 49%; }  /* 口 */
+
+/* 上から下へ動くスキャンの光 */
+.scan__beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-ai);
+  box-shadow: 0 0 12px 3px rgba(0, 229, 200, 0.7);
+  animation: scanBeam 3s linear infinite;
+}
+
+/* 左上の「● REC CAM-07 …」の文字 */
+.scan__hud {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--color-ai);
+  text-shadow: 0 0 4px #000;   /* 文字を読みやすくするための影 */
+}
+
+/* 「● REC」だけ赤く点滅させる */
+.scan__rec {
+  color: var(--color-red);
+  animation: blink 1s infinite;
+}
+
+/* 写真の下の解析結果 */
+.scan__result {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-ai);
+  background-color: rgba(0, 229, 200, 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--color-ai);
+}
+
+/* 「▶ TARGET IDENTIFIED」だけ赤く目立たせる */
+.scan__status {
+  display: block;
+  font-weight: 700;
+  color: var(--color-red);
+}
+
+/* 「ANALYZED BY AI」は小さく控えめに */
+.scan__by {
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+
+.data {
+  margin: 0;
+}
+
+/* データの1行：項目名と中身を横に並べる */
+.data__row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--color-line);  /* dashed = 点線 */
+}
+
+.data__label {
+  padding-top: 0.2em;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--color-sand);
+}
+
+.data__value {
+  margin: 0;  /* dd タグに最初から付いている左の余白を消す */
+  font-size: 1.05rem;
+}
+
+
+/* ----------------------------------------------------------
+   6. 02 趣味のカード
+   ---------------------------------------------------------- */
+.cards {
+  display: grid;
+  /* 1枚150px以上で、入るだけ並べる（画面幅で列数が自動で変わる） */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;        /* 箇条書きの「・」を消す */
+}
+
+.card {
+  padding: 28px 16px;
+  text-align: center;
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--color-line);
+  /* 変化を0.3秒かけてなめらかにする */
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+/* :hover = マウスが乗っているときだけ効く */
+.card:hover {
+  transform: translateY(-6px);    /* 上に6px動かす */
+  border-color: var(--color-red);
+  box-shadow: 0 10px 24px rgba(193, 18, 31, 0.25);
+}
+
+.card__icon {
+  display: block;          /* 1行まるごと使う箱にする（下の文字が次の行へ） */
+  margin-bottom: 12px;
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.card__name {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
+
+.card__en {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--color-muted);
+}
+
+
+/* ----------------------------------------------------------
+   7. 03 最近ハマっていること（旅のルート）
+   ---------------------------------------------------------- */
+.lead {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.route {
+  position: relative;
+  display: flex;           /* 横一列に並べる */
+  gap: 16px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ルートの点線（::before で作った線） */
+.route::before {
+  content: "";
+  position: absolute;
+  top: 8px;                /* 赤い点の真ん中の高さ */
+  left: 12.5%;             /* 最初の点の中心から */
+  right: 12.5%;            /* 最後の点の中心まで */
+  border-top: 2px dashed rgba(201, 164, 106, 0.5);
+}
+
+/* ルートの1地点 */
+.route__stop {
+  position: relative;
+  flex: 1;                 /* 4つを同じ幅に分ける */
+  display: flex;
+  flex-direction: column;  /* 点・英語・日本語を縦に並べる */
+  align-items: center;
+  text-align: center;
+}
+
+/* 赤い点 */
+.route__pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--color-red);
+  animation: pulse 2s infinite;   /* 波紋のアニメーションをくり返す */
+}
+
+/* 「NEXT ???」だけは灰色で、アニメーション無し */
+.route__stop--next .route__pin {
+  background-color: var(--color-muted);
+  animation: none;
+}
+
+.route__en {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  color: var(--color-sand);
+}
+
+.route__ja {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+
+/* ----------------------------------------------------------
+   8. 04 ミッション
+   ---------------------------------------------------------- */
+.mission {
+  margin: 0;               /* blockquote に最初から付いている余白を消す */
+  padding: 8px 0 8px 28px;
+  border-left: 4px solid var(--color-red);  /* 左側だけの赤い線 */
+  font-size: clamp(1.3rem, 3.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+/* 「価値創造の仕組み」のマーカー線
+   グラデーションを「62%までは透明、そこから赤」にすると、下の方だけ色が付く */
+.mission__em {
+  color: var(--color-sand-light);
+  background: linear-gradient(transparent 62%, rgba(193, 18, 31, 0.55) 62%);
+}
+
+
+/* ----------------------------------------------------------
+   9. 05 メッセージ（黒塗りの文字）
+   ---------------------------------------------------------- */
+.message {
+  margin: 0;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+}
+
+/* 黒塗り：文字の色と背景色を同じ黒にして見えなくする */
+.redacted {
+  padding: 0 0.3em;
+  border-radius: 2px;
+  background-color: #000;
+  color: #000;
+  cursor: pointer;         /* マウスカーソルを指の形に */
+  transition: color 0.5s, background-color 0.5s;
+}
+
+/* マウスが乗ったとき（:hover）／タップしたとき（:focus）に文字が見える */
+.redacted:hover,
+.redacted:focus {
+  color: var(--color-sand-light);
+  background-color: rgba(193, 18, 31, 0.3);
+  outline: none;
+}
+
+.hint {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+
+/* ----------------------------------------------------------
+   10. フッター（ページの一番下）
+   ---------------------------------------------------------- */
+.footer {
+  padding: 40px 20px 160px;  /* 下を多めにして、学習ボタンと重ならないように */
+  border-top: 1px solid rgba(201, 164, 106, 0.15);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+
+/* ----------------------------------------------------------
+   11. アニメーションの動き（@keyframes で「動きの台本」を作る）
+   ---------------------------------------------------------- */
+
+/* 下からふわっと現れる */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ゆっくり点滅する */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+/* スキャンの光が上から下へ移動する */
+@keyframes scanBeam {
+  from { top: 0%; }
+  to   { top: 100%; }
+}
+
+/* 顔認識の枠が、大きい状態からキュッと縮んで顔に「ロックオン」する */
+@keyframes lockOn {
+  from { opacity: 0; transform: scale(1.4); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* 赤い点から波紋が広がる（影をだんだん大きく・透明にする） */
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(193, 18, 31, 0.7); }
+  70%  { box-shadow: 0 0 0 14px rgba(193, 18, 31, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(193, 18, 31, 0); }
+}
+
+
+/* ----------------------------------------------------------
+   12. スマホなど、画面の幅が700px以下のときだけ効く設定
+   （これを「メディアクエリ」と呼びます）
+   ---------------------------------------------------------- */
+@media (max-width: 700px) {
+  /* 写真とデータを縦に並べる */
+  .profile {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .photo {
+    width: 220px;
+    margin: 0 auto;  /* 中央に寄せる */
+  }
+
+  /* データの項目名と中身も縦に並べる */
+  .data__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  /* ハンコを小さく、右上の角へ */
+  .stamp {
+    top: 10px;
+    right: 10px;
+    font-size: 0.75rem;
+  }
+
+  /* 旅のルートを2列×2行に並べ替える */
+  .route {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 16px;
+  }
+
+  /* 2列にすると点線がずれるので、消す */
+  .route::before {
+    display: none;
+  }
+}

@@ -1,0 +1,208 @@
+/* ==========================================================
+   learn.css：学習モード（右下のボタン・吹き出し・箱の表示）の見た目
+   ※ 自己紹介ページのデザインとは別物です。
+     「① CSSをオフ」を押しても、このファイルは消えずに残ります。
+   ========================================================== */
+
+
+/* ----------------------------------------------------------
+   1. 右下の学習ボタンのパネル
+   ---------------------------------------------------------- */
+#learn-bar {
+  position: fixed;          /* スクロールしても画面の同じ場所に固定 */
+  right: 16px;
+  bottom: 16px;
+  z-index: 10000;           /* 何よりも手前に表示 */
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: rgba(17, 24, 39, 0.94);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-family: system-ui, "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.learn-bar__title {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+/* ボタン3つを横に並べる */
+.learn-bar__buttons {
+  display: flex;
+  gap: 6px;
+}
+
+#learn-bar button {
+  flex: 1;
+  padding: 8px 4px;
+  border: 1px solid #4b5563;
+  border-radius: 8px;
+  background-color: #1f2937;
+  color: #fff;
+  font-family: inherit;     /* 親（パネル）と同じフォントを使う */
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#learn-bar button:hover {
+  background-color: #374151;
+}
+
+/* ONになっているボタン（aria-pressed="true"）は青く光らせる */
+#learn-bar button[aria-pressed="true"] {
+  border-color: #93c5fd;
+  background-color: #2563eb;
+}
+
+/* ボタンの下の説明文 */
+.learn-bar__desc {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+
+/* ----------------------------------------------------------
+   2. ② 箱を表示：すべての箱に色付きの点線を引く
+   outline は「レイアウトをずらさない線」なので、見た目の確認にぴったり。
+   色は「何段目の入れ子か（深さ）」で変わります。
+   ---------------------------------------------------------- */
+body.learn-boxes [data-learn-depth] {
+  outline: 2px dashed;
+  outline-offset: -2px;     /* 線を箱の内側に引く */
+}
+
+body.learn-boxes [data-learn-depth="0"] { outline-color: #ff4d6d; } /* 1段目：赤 */
+body.learn-boxes [data-learn-depth="1"] { outline-color: #ffa94d; } /* 2段目：オレンジ */
+body.learn-boxes [data-learn-depth="2"] { outline-color: #ffe066; } /* 3段目：黄 */
+body.learn-boxes [data-learn-depth="3"] { outline-color: #69db7c; } /* 4段目：緑 */
+body.learn-boxes [data-learn-depth="4"] { outline-color: #4dabf7; } /* 5段目：青 */
+body.learn-boxes [data-learn-depth="5"] { outline-color: #da77f2; } /* 6段目：紫 */
+
+/* タグ名ラベルを置くための透明な層 */
+#learn-labels {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  pointer-events: none;     /* マウス操作のじゃまをしない */
+}
+
+/* タグ名ラベル（例：<section> .file） */
+.learn-label {
+  position: absolute;
+  padding: 0 5px;
+  border-radius: 0 0 4px 0;
+  color: #000;
+  font: bold 11px/1.5 Consolas, "Courier New", monospace;
+  white-space: nowrap;      /* 途中で改行させない */
+  opacity: 0.92;
+}
+
+.learn-label[data-depth="0"] { background-color: #ff4d6d; }
+.learn-label[data-depth="1"] { background-color: #ffa94d; }
+.learn-label[data-depth="2"] { background-color: #ffe066; }
+.learn-label[data-depth="3"] { background-color: #69db7c; }
+.learn-label[data-depth="4"] { background-color: #4dabf7; }
+.learn-label[data-depth="5"] { background-color: #da77f2; }
+
+
+/* ----------------------------------------------------------
+   3. ③ マウスで解説：乗せた箱を青く囲む＋吹き出し
+   ---------------------------------------------------------- */
+body.learn-inspect {
+  cursor: help;             /* マウスカーソルを「？」付きに */
+}
+
+/* マウスが乗っている箱（!important は「何より優先する」という強い指定） */
+body.learn-inspect .learn-hover {
+  outline: 3px solid #3b82f6 !important;
+  outline-offset: 2px !important;
+}
+
+/* 吹き出し本体 */
+#learn-tip {
+  position: fixed;
+  z-index: 10001;
+  box-sizing: border-box;
+  max-width: 380px;
+  padding: 10px 12px;
+  border: 1px solid #3b82f6;
+  border-radius: 10px;
+  background-color: #0f172a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  color: #e2e8f0;
+  font-family: system-ui, "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 12px;
+  line-height: 1.6;
+  pointer-events: none;     /* 吹き出しがマウスのじゃまをしないように */
+}
+
+/* hidden のときは確実に隠す */
+#learn-tip[hidden] {
+  display: none;
+}
+
+/* 吹き出しの中：タグ名 */
+.tip__tag {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  font-weight: bold;
+  color: #7dd3fc;
+  word-break: break-all;
+}
+
+/* 吹き出しの中：かんたん解説 */
+.tip__note {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background-color: #1e3a5f;
+}
+
+/* 吹き出しの中：小見出し */
+.tip__head {
+  margin-top: 6px;
+  font-weight: bold;
+  color: #fbbf24;
+}
+
+/* 吹き出しの中：CSSのコード */
+.tip__code {
+  max-height: 240px;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: #020617;
+  color: #a7f3d0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11.5px;
+  white-space: pre-wrap;    /* 改行や空白をそのまま表示し、長い行は折り返す */
+}
+
+/* 吹き出しの中：補足 */
+.tip__small {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+
+/* ----------------------------------------------------------
+   4. スマホなど狭い画面では、ボタンを少し小さく
+   ---------------------------------------------------------- */
+@media (max-width: 500px) {
+  #learn-bar {
+    font-size: 12px;
+  }
+
+  #learn-bar button {
+    font-size: 11px;
+  }
+}

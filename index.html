@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<!-- ↑「このファイルはHTMLで書かれています」という宣言。必ず1行目に書きます -->
+
+<!-- html：ページ全体を包む一番外側の箱。lang="ja" で「日本語のページ」と伝えます -->
+<html lang="ja">
+
+<!-- ==========================================================
+     head：画面には表示されない「ページの設定情報」を書く場所
+     ========================================================== -->
+<head>
+  <!-- 文字化けを防ぐための文字コード指定 -->
+  <meta charset="UTF-8">
+  <!-- スマホでも正しい幅で表示するための指定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ブラウザのタブに表示されるタイトル -->
+  <title>FILE No.14 ｜ もっち の自己紹介</title>
+
+  <!-- デザイン用のCSSを読み込む（id は「CSSをオフ」スイッチで使います） -->
+  <link rel="stylesheet" href="style.css" id="main-css">
+  <!-- 学習モード用のCSS（こちらは「CSSをオフ」にしても消えません） -->
+  <link rel="stylesheet" href="learn.css">
+</head>
+
+<!-- ==========================================================
+     body：実際に画面に表示される中身を書く場所
+     ========================================================== -->
+<body>
+
+  <!-- ======================================================
+       ★ 学習モードのボタン（画面の右下に固定表示）
+       class="learn-ui" が付いた部分は「学習用の道具」です
+       ====================================================== -->
+  <div id="learn-bar" class="learn-ui">
+    <span class="learn-bar__title">📘 HTML / CSS 学習モード</span>
+    <div class="learn-bar__buttons">
+      <!-- data-mode="〇〇" は learn.js が「どのボタンか」を見分けるための目印 -->
+      <button type="button" data-mode="nocss" aria-pressed="false">① CSSをオフ</button>
+      <button type="button" data-mode="boxes" aria-pressed="false">② 箱を表示</button>
+      <button type="button" data-mode="inspect" aria-pressed="false">③ マウスで解説</button>
+    </div>
+    <p id="learn-desc" class="learn-bar__desc">ボタンを押すと、HTMLとCSSの働きが目で見えるようになります。</p>
+  </div>
+  <!-- ③のモードで、マウスの近くに出てくる吹き出し（最初は hidden で隠しておく） -->
+  <div id="learn-tip" class="learn-ui" hidden></div>
+
+
+  <!-- ======================================================
+       ヒーロー（ページを開いて最初に目に入る大きな画面）
+       header：ページの「看板」部分を表すタグ
+       data-learn="…" は③のモードで表示される解説文です
+       ====================================================== -->
+  <header class="hero" data-learn="背景に linear-gradient（グラデーション）を使い、上から下へ『夜空 → 夕焼け → 砂漠』と色を変えています。">
+    <p class="hero__code" data-learn="font-family で等幅フォント（タイプライター風）にし、letter-spacing で文字の間を広げています。">TOP SECRET // FILE No.14</p>
+    <h1 class="hero__title" data-learn="h1 はページで一番大事な見出しのタグ。font-size: clamp() で、画面の幅に合わせて文字の大きさが自動で変わります。">MOCCHI</h1>
+    <p class="hero__sub">コードネーム「もっち」――その正体とは。</p>
+
+    <!-- ↓ 中身が空っぽの箱。CSSで形と色を付けて「太陽」と「砂丘」にしています -->
+    <div class="hero__sun" aria-hidden="true" data-learn="中身が空の四角い箱を border-radius: 50% で丸くし、radial-gradient（円形グラデーション）で夕日にしています。"></div>
+    <div class="hero__dune hero__dune--back" aria-hidden="true" data-learn="横長の箱の上側だけを border-radius で丸くして、砂丘の形にしています。"></div>
+    <div class="hero__dune hero__dune--front" aria-hidden="true" data-learn="手前の砂丘。z-index（重なり順）を大きくして、太陽より前に表示しています。"></div>
+
+    <p class="hero__scroll">SCROLL ▼</p>
+  </header>
+
+
+  <!-- ======================================================
+       main：ページの「本文」を表すタグ
+       ====================================================== -->
+  <main class="container">
+
+    <!-- ===== 01 プロフィール ===== -->
+    <!-- section：内容のまとまり（章）を表すタグ -->
+    <!-- data-file="…" の文字は、CSSの attr() で左上のタブに表示されます -->
+    <section class="file" id="profile" data-file="FILE 14-01" data-learn="section は『章』を表すタグ。左上のタブは ::before（CSSで作るおまけの箱）で、文字は HTML の data-file から取り出しています。">
+      <h2 class="section-title">
+        <span class="section-title__num">01</span>
+        PROFILE
+        <span class="section-title__ja">調査対象の基本情報</span>
+      </h2>
+
+      <!-- 「極秘」のハンコ -->
+      <p class="stamp" data-learn="transform: rotate() で箱を斜めに傾けて、ハンコっぽく見せています。">CLASSIFIED</p>
+
+      <div class="profile" data-learn="display: grid で『写真』と『データ』を横に並べています。スマホなど画面が狭いときは縦に並びます（メディアクエリ）。">
+        <!-- figure：写真や図をまとめるタグ。figcaption はその説明文 -->
+        <!-- ★ AIによる「監視カメラ映像の解析画面」風の写真
+             写真(img)の上に、透明な箱を何枚も position: absolute で重ねて作っています -->
+        <figure class="photo">
+          <div class="scan" data-learn="position: relative を付けた『土台の箱』。中の部品は position: absolute で、この箱を基準に上へ重ねています。">
+
+            <!-- 1枚目：写真そのもの（img は画像を表示するタグ。alt は画像が出ないときの説明文）
+                 ※ 画像ファイル自体にモザイクをかけた版を使っているので、CSSをオフにしてもモザイクは残ります -->
+            <img class="scan__img" src="images/me_mosaic.png" alt="もっちの顔写真（モザイク加工済み）"
+                 data-learn="filter: grayscale(白黒) と contrast(くっきり) で、元の画像ファイルを変えずに見た目だけ加工しています。">
+
+            <!-- 2枚目：青緑の色をかぶせる板 -->
+            <div class="scan__tint" data-learn="mix-blend-mode: color で、下の写真の明るさはそのままに『色だけ』青緑に置きかえています。"></div>
+
+            <!-- 3枚目：モニターの横線（走査線） -->
+            <div class="scan__lines" data-learn="repeating-linear-gradient（くり返しのグラデーション）で、細い横線を何本も描いています。"></div>
+
+            <!-- 4枚目：顔認識の枠（四隅のカギ型） -->
+            <div class="scan__face" data-learn="四隅のカギ型は、小さな箱4つに『2辺だけ』 border（枠線）を付けて作っています。">
+              <span class="scan__corner scan__corner--tl"></span>
+              <span class="scan__corner scan__corner--tr"></span>
+              <span class="scan__corner scan__corner--bl"></span>
+              <span class="scan__corner scan__corner--br"></span>
+            </div>
+
+            <!-- 5枚目：目・鼻・口の位置に置いた解析ポイント -->
+            <span class="scan__dot scan__dot--eye-l" data-learn="top と left を % で指定すると、写真の大きさが変わっても同じ位置にとどまります。"></span>
+            <span class="scan__dot scan__dot--eye-r"></span>
+            <span class="scan__dot scan__dot--nose"></span>
+            <span class="scan__dot scan__dot--mouth"></span>
+
+            <!-- 6枚目：上から下へ動くスキャンの光 -->
+            <div class="scan__beam" data-learn="@keyframes で top を 0% → 100% に変化させ、光の線が上下に動き続けるようにしています。"></div>
+
+            <!-- 7枚目：監視カメラの文字 -->
+            <p class="scan__hud"><span class="scan__rec">● REC</span> CAM-07</p>
+          </div>
+
+          <!-- 写真の下の解析結果（※演出用の作り物の数値です） -->
+          <figcaption class="scan__result">
+            <span class="scan__status">▶ TARGET IDENTIFIED</span>
+            NAME&nbsp;: MOCCHI<br>
+            MATCH: 98.7%<br>
+            <span class="scan__by">ANALYZED BY AI</span>
+          </figcaption>
+        </figure>
+
+        <!-- dl：説明リスト。dt（項目名）と dd（その中身）をセットで書きます -->
+        <dl class="data" data-learn="dl は『項目名(dt)と中身(dd)』をセットで並べるためのタグ。プロフィール表にぴったりです。">
+          <div class="data__row">
+            <dt class="data__label">名前</dt>
+            <dd class="data__value">もっち</dd>
+          </div>
+          <div class="data__row">
+            <dt class="data__label">出身地</dt>
+            <dd class="data__value">神奈川県 横浜市</dd>
+          </div>
+          <div class="data__row">
+            <dt class="data__label">現在の任務</dt>
+            <!-- br：その場所で改行するタグ -->
+            <dd class="data__value">商品企画開発・マーケティング</dd>
+          </div>
+          <div class="data__row">
+            <dt class="data__label">所属</dt>
+            <dd class="data__value">14期</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+
+    <!-- ===== 02 趣味・好きなこと ===== -->
+    <section class="file" id="interests" data-file="FILE 14-02">
+      <h2 class="section-title">
+        <span class="section-title__num">02</span>
+        INTERESTS
+        <span class="section-title__ja">趣味・好きなこと</span>
+      </h2>
+
+      <!-- ul：順番のない箇条書き。li がその1項目 -->
+      <ul class="cards" data-learn="grid の repeat(auto-fit, …) で、画面の幅に合わせてカードの列の数が自動で変わります。">
+        <li class="card" data-learn=":hover（マウスが乗っているとき）だけ transform で少し上に動かし、浮いて見えるようにしています。">
+          <span class="card__icon">✈️</span>
+          <h3 class="card__name">旅行</h3>
+          <p class="card__en">TRAVEL</p>
+        </li>
+        <li class="card">
+          <span class="card__icon">🍜</span>
+          <h3 class="card__name">食べる</h3>
+          <p class="card__en">EATING</p>
+        </li>
+        <li class="card">
+          <span class="card__icon">🍳</span>
+          <h3 class="card__name">料理</h3>
+          <p class="card__en">COOKING</p>
+        </li>
+        <li class="card">
+          <span class="card__icon">🌱</span>
+          <h3 class="card__name">食べられる<br>植物を育てる</h3>
+          <p class="card__en">EDIBLE GARDEN</p>
+        </li>
+        <li class="card">
+          <span class="card__icon">🎮</span>
+          <h3 class="card__name">PCゲーム</h3>
+          <p class="card__en">PC GAMES</p>
+        </li>
+      </ul>
+    </section>
+
+
+    <!-- ===== 03 最近ハマっていること ===== -->
+    <section class="file" id="operation" data-file="FILE 14-03">
+      <h2 class="section-title">
+        <span class="section-title__num">03</span>
+        CURRENT OPERATION
+        <span class="section-title__ja">最近ハマっていること・挑戦</span>
+      </h2>
+
+      <p class="lead">東南アジア旅行に潜入中。</p>
+
+      <!-- ol：順番のある箇条書き（旅のルートなので ol を使っています） -->
+      <ol class="route" data-learn="display: flex で横一列に並べています。後ろの点線は ::before で引いた線です。">
+        <li class="route__stop">
+          <span class="route__pin" data-learn="@keyframes でアニメーションを作り、赤い点が波紋のように光り続けるようにしています。"></span>
+          <span class="route__en">THAILAND</span>
+          <span class="route__ja">タイ</span>
+        </li>
+        <li class="route__stop">
+          <span class="route__pin"></span>
+          <span class="route__en">TAIWAN</span>
+          <span class="route__ja">台湾</span>
+        </li>
+        <li class="route__stop">
+          <span class="route__pin"></span>
+          <span class="route__en">MALAYSIA</span>
+          <span class="route__ja">マレーシア</span>
+        </li>
+        <!-- class を2つ付けると、両方のデザインが合わさります -->
+        <li class="route__stop route__stop--next">
+          <span class="route__pin"></span>
+          <span class="route__en">NEXT ???</span>
+          <span class="route__ja">次の潜入先は…</span>
+        </li>
+      </ol>
+    </section>
+
+
+    <!-- ===== 04 ミッション（Tech0で実現したいこと） ===== -->
+    <section class="file" id="mission" data-file="FILE 14-04">
+      <h2 class="section-title">
+        <span class="section-title__num">04</span>
+        MISSION
+        <span class="section-title__ja">Tech0で実現したいこと</span>
+      </h2>
+
+      <!-- blockquote：引用や、特に目立たせたい文章のためのタグ -->
+      <blockquote class="mission" data-learn="左の赤い線は border-left。blockquote は『目立たせたい文章』のためのタグです。">
+        AIで、ビジネスの<br>
+        <!-- strong：「重要！」という意味のタグ -->
+        <strong class="mission__em" data-learn="背景に『途中から色が変わるグラデーション』を使い、マーカーを引いたような下線にしています。">価値創造の仕組み</strong>を<br>
+        作り変えられる人になりたい。
+      </blockquote>
+    </section>
+
+
+    <!-- ===== 05 14期の皆さんにひと言 ===== -->
+    <section class="file" id="message" data-file="FILE 14-05">
+      <h2 class="section-title">
+        <span class="section-title__num">05</span>
+        MESSAGE
+        <span class="section-title__ja">14期の皆さんにひと言</span>
+      </h2>
+
+      <p class="message">
+        解読結果：
+        <!-- span：意味を持たない小さな箱。一部の文字だけデザインを変えたいときに使います -->
+        <!-- tabindex="0" を付けると、スマホでタップしたときも反応します -->
+        <span class="redacted" tabindex="0" data-learn="普段は文字の色と背景色を同じ黒にして隠しています。:hover（マウスが乗ったとき）に文字の色を変えると読めるようになります。">AIで面白いもの、一緒に作る仲間が欲しい！</span>
+      </p>
+      <p class="hint">※ 黒塗りの部分にマウスを乗せる（スマホはタップ）と解読できます</p>
+    </section>
+
+  </main>
+
+
+  <!-- footer：ページの一番下（締めくくり）を表すタグ -->
+  <footer class="footer">
+    <p>── END OF FILE No.14 ──</p>
+  </footer>
+
+  <!-- 学習モードを動かすプログラムを読み込む（ページの最後に置くのが基本） -->
+  <script src="learn.js"></script>
+</body>
+</html>

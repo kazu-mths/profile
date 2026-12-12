@@ -34,6 +34,70 @@
   // 3つのスイッチが今ONかOFFかを覚えておく入れ物
   const state = { nocss: false, boxes: false, inspect: false };
 
+  // ボタンにマウスを乗せたときに出す「仕組みの解説」
+  //   summary：ひとことで言うと
+  //   steps  ：手順（上から順番に起きること）
+  //   code   ：実際に使っているコード
+  //   point  ：ワンポイント
+  const BUTTON_GUIDES = {
+    nocss: {
+      title: '① CSSをオフ の仕組み',
+      summary: 'style.css を読み込んでいる <link> を「無効」に切り替えています。',
+      steps: [
+        'index.html の <head> で、style.css を id="main-css" という名札付きで読み込んでいます。',
+        'ボタンを押すと、JavaScript がその <link> を無効（disabled）にします。',
+        'style.css が丸ごと効かなくなり、HTML だけの姿になります。learn.css は別の <link> なので残ります。'
+      ],
+      code:
+        '<!-- index.html -->\n' +
+        '<link rel="stylesheet" href="style.css" id="main-css">\n\n' +
+        '// learn.js\n' +
+        'mainCss.disabled = true;  // 戻すときは false',
+      point: 'HTML（中身）と CSS（見た目）が別のファイルに分かれているから、見た目だけを外せます。'
+    },
+    boxes: {
+      title: '② 箱を表示 の仕組み',
+      summary: '<body> に class を1つ付けるだけで、learn.css の「点線を引く設定」が効き始めます。',
+      steps: [
+        'ページを開いたとき、JavaScript が各要素に「入れ子の深さ」を data-learn-depth="0〜5" として書き込んでいます。',
+        'ボタンを押すと、<body> に class="learn-boxes" が付きます。',
+        'learn.css の「body.learn-boxes の中の要素に outline（点線）を引く」設定が効き、深さごとに色が変わります。',
+        'タグ名のラベルは、JavaScript が各要素の位置を測って（getBoundingClientRect）、その左上に置いています。'
+      ],
+      code:
+        '// learn.js\n' +
+        'document.body.classList.toggle(\'learn-boxes\', on);\n\n' +
+        '/* learn.css */\n' +
+        'body.learn-boxes [data-learn-depth] {\n' +
+        '  outline: 2px dashed;\n' +
+        '}\n' +
+        'body.learn-boxes [data-learn-depth="0"] {\n' +
+        '  outline-color: #ff4d6d;\n' +
+        '}',
+      point: 'outline は border と違って箱の大きさを変えないので、線を引いてもレイアウトがずれません。'
+    },
+    inspect: {
+      title: '③ マウスで解説 の仕組み',
+      summary: 'マウスが乗った要素を JavaScript が調べて、その情報を吹き出しに表示しています。',
+      steps: [
+        '「mouseover（マウスが要素に乗った）」という出来事を、JavaScript が見張っています。',
+        '乗った要素に class="learn-hover" を付け、learn.css の設定で青い枠を表示します。',
+        'HTML に書いておいた data-learn="…" の文章を読み出して、💡の解説として表示します。',
+        'style.css のルールを1つずつ調べ、el.matches(セレクタ) で「この要素に当てはまるか」を確かめて表示します。'
+      ],
+      code:
+        '<!-- index.html：解説文はHTMLに書いておく -->\n' +
+        '<h1 data-learn="ここに解説を書く">MOCCHI</h1>\n\n' +
+        '// learn.js\n' +
+        'document.addEventListener(\'mouseover\', function (event) {\n' +
+        '  const el = event.target;     // マウスの下の要素\n' +
+        '  el.dataset.learn;            // data-learn の文章\n' +
+        '  el.matches(\'.hero__title\');  // セレクタが当てはまる?\n' +
+        '});',
+      point: '自分で data-learn="…" を書き足せば、好きな場所に解説を増やせます。'
+    }
+  };
+
 
   // ----------------------------------------------------------
   // 2. ちょっとした便利な関数（道具）
@@ -239,25 +303,71 @@
     tip.style.top = Math.max(8, y) + 'px';
   }
 
-  let currentEl = null; // 今マウスが乗っている要素
+  let currentEl = null;     // 今マウスが乗っている要素
+  let currentButton = null; // 今マウスが乗っている学習ボタン（乗っていなければ null）
+  let lastMouse = { x: 0, y: 0 }; // 最後にマウスがあった位置
 
   // 青い囲みと吹き出しを消す
   function hideTip() {
     if (currentEl) currentEl.classList.remove('learn-hover');
     currentEl = null;
+    currentButton = null;
     tip.hidden = true;
+  }
+
+  // 学習ボタン用の吹き出しのHTMLを組み立てる
+  function buildButtonTip(mode) {
+    const g = BUTTON_GUIDES[mode];
+    let html = '';
+    html += '<div class="tip__tag">' + escapeHtml(g.title) + '</div>';
+    // 今ONかOFFかを表示
+    html += '<div class="tip__state">今の状態：' + (state[mode] ? 'ON 🔵' : 'OFF ⚪') + '（クリックで切り替え）</div>';
+    html += '<div class="tip__note">💡 ' + escapeHtml(g.summary) + '</div>';
+    // 手順を番号付きリスト（<ol>）で並べる
+    html += '<div class="tip__head">🔧 何が起きている？</div>';
+    html += '<ol class="tip__steps">' + g.steps.map(function (s) {
+      return '<li>' + escapeHtml(s) + '</li>';
+    }).join('') + '</ol>';
+    html += '<div class="tip__head">📝 使っているコード</div>';
+    html += '<pre class="tip__code">' + escapeHtml(g.code) + '</pre>';
+    html += '<div class="tip__small">👉 ' + escapeHtml(g.point) + '</div>';
+    return html;
+  }
+
+  // 学習ボタンの解説を、マウスの近くに表示する
+  function showButtonTip(button) {
+    if (currentEl) currentEl.classList.remove('learn-hover'); // ページ側の青い枠は消す
+    currentEl = null;
+    currentButton = button;
+    tip.innerHTML = buildButtonTip(button.dataset.mode);
+    tip.hidden = false;
+    positionTip(lastMouse.x, lastMouse.y);
   }
 
   // マウスが新しい要素の上に乗ったとき
   document.addEventListener('mouseover', function (event) {
-    if (!state.inspect) return;
+    lastMouse = { x: event.clientX, y: event.clientY };
     const el = event.target;
+
+    // (A) 学習ボタンの上なら、③がOFFでも「ボタンの仕組み」の解説を出す
+    const button = el.closest('#learn-bar button[data-mode]');
+    if (button) {
+      showButtonTip(button);
+      return;
+    }
+
+    // (B) それ以外の場所で、③がOFFなら吹き出しを消して終わり
+    if (!state.inspect) {
+      if (!tip.hidden) hideTip();
+      return;
+    }
 
     // 学習パネルの上や、ページの外側では吹き出しを出さない
     if (isLearnUI(el) || el === document.body || el === document.documentElement) {
       hideTip();
       return;
     }
+    currentButton = null;
 
     if (currentEl) currentEl.classList.remove('learn-hover');
     currentEl = el;
@@ -270,7 +380,8 @@
 
   // マウスが動いたら、吹き出しもついていく
   document.addEventListener('mousemove', function (event) {
-    if (!state.inspect || tip.hidden) return;
+    lastMouse = { x: event.clientX, y: event.clientY };
+    if (tip.hidden) return;
     positionTip(event.clientX, event.clientY);
   });
 
@@ -311,6 +422,8 @@
     button.addEventListener('click', function () {
       const mode = button.dataset.mode;
       setMode(mode, !state[mode]); // 今と逆の状態にする（ON⇔OFF）
+      // まだボタンの上にマウスがあるので、解説の「今の状態」を新しい内容で出し直す
+      showButtonTip(button);
     });
   });
 

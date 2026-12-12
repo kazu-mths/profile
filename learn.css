@@ -131,6 +131,8 @@ body.learn-inspect .learn-hover {
   z-index: 10001;
   box-sizing: border-box;
   max-width: 380px;
+  max-height: calc(100vh - 16px);  /* 画面の高さより大きくならないように */
+  overflow: hidden;
   padding: 10px 12px;
   border: 1px solid #3b82f6;
   border-radius: 10px;
@@ -184,6 +186,23 @@ body.learn-inspect .learn-hover {
   font-family: Consolas, "Courier New", monospace;
   font-size: 11.5px;
   white-space: pre-wrap;    /* 改行や空白をそのまま表示し、長い行は折り返す */
+}
+
+/* 吹き出しの中：学習ボタンの「今の状態（ON/OFF）」 */
+.tip__state {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* 吹き出しの中：手順の番号付きリスト */
+.tip__steps {
+  margin: 4px 0 0;
+  padding-left: 1.4em;      /* 番号（1. 2. …）が入るぶんの左の余白 */
+}
+
+.tip__steps li {
+  margin-bottom: 2px;
 }
 
 /* 吹き出しの中：補足 */

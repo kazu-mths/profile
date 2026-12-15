@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レスポンシブ比較ビュー ｜ FILE No.14</title>
+
+  <!-- ==========================================================
+       このページのCSSは、別ファイルではなく <style> タグの中に書いています。
+       （CSSは「別ファイル」にも「HTMLの中」にも書ける、という例です）
+       ========================================================== -->
+  <style>
+    /* ページ全体 */
+    body {
+      margin: 0;
+      padding: 0 20px 60px;
+      background-color: #0b1120;
+      color: #e5e7eb;
+      font-family: system-ui, "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.7;
+    }
+
+    /* 上の見出し部分 */
+    .head {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 0 8px;
+    }
+
+    .head h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .head p {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+    }
+
+    /* 「境目は 700px」の強調 */
+    .bp {
+      padding: 0 6px;
+      border-radius: 4px;
+      background-color: #7f1d1d;
+      color: #fecaca;
+      font-weight: bold;
+    }
+
+    /* 戻るリンク */
+    .back {
+      color: #5eead4;
+    }
+
+    /* ①②③ の各ブロック */
+    .block {
+      max-width: 1400px;
+      margin: 28px auto 0;
+      padding: 20px;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      background-color: #111827;
+    }
+
+    .block h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: #fbbf24;
+    }
+
+    /* 「表示する場所」のボタンの並び */
+    .jump {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    /* このページのボタン共通 */
+    button {
+      padding: 6px 12px;
+      border: 1px solid #4b5563;
+      border-radius: 8px;
+      background-color: #1f2937;
+      color: #fff;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #374151;
+    }
+
+    /* 選ばれているボタン */
+    button.is-active {
+      border-color: #93c5fd;
+      background-color: #2563eb;
+    }
+
+    /* 3つの画面を横に並べる（下の端をそろえる） */
+    .devices {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .device {
+      margin: 0;
+    }
+
+    /* 画面の上の名札 */
+    .device__label {
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .device__label b {
+      font-size: 1rem;
+    }
+
+    /* 「スマホ用CSS 有効」などの小さなラベル */
+    .tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+    .tag.is-sp { background-color: #ea580c; } /* スマホ用：オレンジ */
+    .tag.is-pc { background-color: #2563eb; } /* PC用：青 */
+
+    /* 縮小した画面の「見えている部分」の枠 */
+    .screen {
+      position: relative;
+      overflow: hidden;         /* 縮小する前の大きさのぶん、はみ出した部分を隠す */
+      border: 3px solid #374151;
+      border-radius: 10px;
+      background-color: #000;
+    }
+
+    /* 中の iframe（別のページをはめ込むタグ）
+       本当の幅で表示してから、transform: scale() で縮小している */
+    .screen iframe {
+      display: block;
+      border: 0;
+      transform-origin: 0 0;    /* 左上を基準に縮める */
+    }
+
+    .note {
+      margin: 10px 0 0;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* ② スライダーの部分 */
+    .slider {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin-bottom: 14px;
+    }
+
+    .slider input[type="range"] {
+      flex: 1 1 320px;          /* 残りの幅いっぱいに広がる（最低320px） */
+      accent-color: #3b82f6;    /* つまみの色 */
+    }
+
+    .slider__value {
+      min-width: 90px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #7dd3fc;
+    }
+
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ③ 解説の一覧 */
+    .points {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin: 0;
+    }
+
+    .point {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background-color: #0b1120;
+    }
+
+    .point dt {
+      font-weight: bold;
+      color: #5eead4;
+    }
+
+    .point dd {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+    }
+
+    code {
+      padding: 0 4px;
+      border-radius: 4px;
+      background-color: #1e293b;
+      color: #a7f3d0;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 見出し ===== -->
+  <header class="head">
+    <h1>📱💻 レスポンシブ比較ビュー</h1>
+    <p>
+      同じ <code>index.html</code> を、ちがう画面の幅で同時に表示しています。<br>
+      レイアウトが切り替わる境目は <span class="bp">700px</span>（style.css の <code>@media (max-width: 700px)</code>）です。
+    </p>
+    <a class="back" href="index.html">← 自己紹介ページに戻る</a>
+  </header>
+
+
+  <!-- ===== ① 3つの画面幅で比べる ===== -->
+  <section class="block">
+    <h2>① スマホ・タブレット・PC で比べる</h2>
+
+    <!-- data-hash は「ページのどこを表示するか」（index.html の id と同じ名前） -->
+    <div class="jump" id="jump">
+      <span>表示する場所：</span>
+      <button type="button" data-hash="">トップ</button>
+      <button type="button" data-hash="profile" class="is-active">01 プロフィール</button>
+      <button type="button" data-hash="interests">02 趣味</button>
+      <button type="button" data-hash="operation">03 最近</button>
+      <button type="button" data-hash="mission">04 ミッション</button>
+      <button type="button" data-hash="message">05 ひと言</button>
+    </div>
+
+    <!-- data-width / data-height は、その機種の本当の画面の大きさ(px) -->
+    <div class="devices" id="devices">
+      <figure class="device" data-name="📱 スマホ" data-width="375" data-height="667">
+        <figcaption class="device__label"></figcaption>
+        <div class="screen"><iframe title="スマホの幅での表示"></iframe></div>
+      </figure>
+      <figure class="device" data-name="📟 タブレット" data-width="768" data-height="1024">
+        <figcaption class="device__label"></figcaption>
+        <div class="screen"><iframe title="タブレットの幅での表示"></iframe></div>
+      </figure>
+      <figure class="device" data-name="💻 PC" data-width="1280" data-height="800">
+        <figcaption class="device__label"></figcaption>
+        <div class="screen"><iframe title="PCの幅での表示"></iframe></div>
+      </figure>
+    </div>
+    <p class="note">※ 枠の中はマウスのホイールでスクロールできます。大きさの違いが分かるように、3つとも同じ割合で縮小しています。</p>
+  </section>
+
+
+  <!-- ===== ② 幅を自由に変えてみる ===== -->
+  <section class="block">
+    <h2>② 幅を自由に変えてみる</h2>
+
+    <div class="slider">
+      <!-- input type="range"：つまみを左右に動かす部品 -->
+      <input type="range" id="range" min="320" max="1600" step="1" value="701" aria-label="画面の幅">
+      <span class="slider__value" id="range-value"></span>
+      <span class="tag" id="range-tag"></span>
+    </div>
+
+    <div class="quick" id="quick">
+      <span>すぐに切り替え：</span>
+      <button type="button" data-w="375">375px</button>
+      <button type="button" data-w="700">700px（境目）</button>
+      <button type="button" data-w="701">701px</button>
+      <button type="button" data-w="768">768px</button>
+      <button type="button" data-w="1280">1280px</button>
+    </div>
+    <p class="note">💡 「700px」と「701px」を交互に押すと、たった1pxの違いでプロフィールが縦並び ⇔ 横並びに切り替わります。</p>
+
+    <div class="device" id="free" style="margin-top: 12px;">
+      <div class="screen"><iframe id="free-frame" title="自由な幅での表示"></iframe></div>
+    </div>
+  </section>
+
+
+  <!-- ===== ③ 仕組みの解説 ===== -->
+  <section class="block">
+    <h2>③ このページで使っているレスポンシブの仕組み</h2>
+    <dl class="points">
+      <div class="point">
+        <dt>① メディアクエリ <code>@media</code></dt>
+        <dd>「画面の幅が700px以下のときだけ、このCSSを使う」という条件付きのCSS。スマホではプロフィールが縦並びになり、旅のルートが2列×2行になります。</dd>
+      </div>
+      <div class="point">
+        <dt>② <code>clamp(最小, 理想, 最大)</code></dt>
+        <dd>タイトル「MOCCHI」の文字の大きさ。画面の幅に合わせてなめらかに変わりますが、小さすぎ・大きすぎにはなりません。3つの画面で文字の大きさを比べてみてください。</dd>
+      </div>
+      <div class="point">
+        <dt>③ <code>repeat(auto-fit, minmax(150px, 1fr))</code></dt>
+        <dd>趣味のカード。「1枚150px以上で、入るだけ並べる」ので、メディアクエリを使わなくても列の数が自動で変わります。「02 趣味」を表示して比べてみてください。</dd>
+      </div>
+      <div class="point">
+        <dt>④ <code>max-width: 960px</code></dt>
+        <dd>本文の入れ物の最大の幅。大きな画面でも文章が横に広がりすぎず、真ん中にまとまって読みやすくなります。</dd>
+      </div>
+      <div class="point">
+        <dt>⑤ <code>&lt;meta name="viewport"&gt;</code></dt>
+        <dd>index.html の &lt;head&gt; にある1行。スマホに「縮小せずに、画面の幅どおりに表示して」と伝えます。これが無いと、スマホでPC用の表示が小さく縮んで出てしまいます。</dd>
+      </div>
+    </dl>
+  </section>
+
+
+  <!-- ==========================================================
+       ここから JavaScript（画面の縮小やボタンの動き）
+       ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const BREAKPOINT = 700; // style.css の @media (max-width: 700px) と同じ数字
+      // 「?embed=1」を付けると、枠の中では学習パネルが表示されなくなる（learn.js で判定）
+      const PAGE = 'index.html?embed=1';
+      let currentHash = 'profile'; // 今表示している場所（最初はプロフィール）
+
+      // 幅から「スマホ用CSSが効くかどうか」のラベルを作る
+      function tagInfo(w) {
+        return w <= BREAKPOINT
+          ? { text: 'スマホ用CSS 有効（700px以下）', cls: 'tag is-sp' }
+          : { text: 'PC用レイアウト（701px以上）', cls: 'tag is-pc' };
+      }
+
+      // iframe を「本当の幅 w × 高さ h」で表示してから、scale 倍に縮める
+      function fitFrame(screen, iframe, w, h, scale) {
+        iframe.style.width = w + 'px';
+        iframe.style.height = h + 'px';
+        iframe.style.transform = 'scale(' + scale + ')';
+        // 枠の大きさは、縮めたあとの大きさにする
+        screen.style.width = (w * scale) + 'px';
+        screen.style.height = (h * scale) + 'px';
+      }
+
+      // 表示する場所を変える（URL の # の後ろを変えると、その id の場所へ移動する）
+      function pageUrl() {
+        return PAGE + (currentHash ? '#' + currentHash : '');
+      }
+
+
+      // ---------- ① 3つの画面 ----------
+      const devicesBox = document.getElementById('devices');
+      const devices = Array.from(devicesBox.querySelectorAll('.device'));
+
+      // 名札を書き、iframe にページを読み込む
+      devices.forEach(function (d) {
+        const w = Number(d.dataset.width);
+        const t = tagInfo(w);
+        d.querySelector('.device__label').innerHTML =
+          d.dataset.name + ' <b>' + w + 'px</b><span class="' + t.cls + '">' + t.text + '</span>';
+        d.querySelector('iframe').src = pageUrl();
+      });
+
+      // 3つの画面が横1列に収まるように、共通の縮小率を計算する
+      function layoutDevices() {
+        const totalW = devices.reduce(function (sum, d) { return sum + Number(d.dataset.width); }, 0);
+        const available = devicesBox.clientWidth - 20 * (devices.length - 1) - 6 * devices.length; // すき間と枠線のぶんを引く
+        const scale = Math.max(0.2, Math.min(1, available / totalW));
+        devices.forEach(function (d) {
+          fitFrame(d.querySelector('.screen'), d.querySelector('iframe'),
+            Number(d.dataset.width), Number(d.dataset.height), scale);
+        });
+      }
+
+
+      // ---------- ② スライダーの画面 ----------
+      const range = document.getElementById('range');
+      const rangeValue = document.getElementById('range-value');
+      const rangeTag = document.getElementById('range-tag');
+      const freeBox = document.getElementById('free');
+      const freeFrame = document.getElementById('free-frame');
+      freeFrame.src = pageUrl();
+
+      function layoutFree() {
+        const w = Number(range.value);
+        const t = tagInfo(w);
+        rangeValue.textContent = w + 'px';
+        rangeTag.textContent = t.text;
+        rangeTag.className = t.cls;
+        // 枠に入りきらないときだけ縮小する（入るなら等倍）
+        const available = freeBox.parentElement.clientWidth - 46;
+        const scale = Math.min(1, available / w);
+        fitFrame(freeBox.querySelector('.screen'), freeFrame, w, 640, scale);
+      }
+
+      // つまみを動かしたとき
+      range.addEventListener('input', layoutFree);
+
+      // 「すぐに切り替え」のボタン
+      document.getElementById('quick').addEventListener('click', function (event) {
+        const btn = event.target.closest('button[data-w]');
+        if (!btn) return;
+        range.value = btn.dataset.w;
+        layoutFree();
+      });
+
+
+      // ---------- 「表示する場所」のボタン ----------
+      document.getElementById('jump').addEventListener('click', function (event) {
+        const btn = event.target.closest('button[data-hash]');
+        if (!btn) return;
+        currentHash = btn.dataset.hash;
+        // 押したボタンだけを青くする
+        document.querySelectorAll('#jump button').forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        // すべての画面を、同じ場所へ移動させる
+        devices.forEach(function (d) { d.querySelector('iframe').src = pageUrl(); });
+        freeFrame.src = pageUrl();
+      });
+
+
+      // ---------- 最初の表示と、ウィンドウの大きさが変わったとき ----------
+      function layoutAll() {
+        layoutDevices();
+        layoutFree();
+      }
+      window.addEventListener('resize', layoutAll);
+      layoutAll();
+    })();
+  </script>
+</body>
+</html>

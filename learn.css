@@ -31,14 +31,14 @@
   font-weight: bold;
 }
 
-/* ボタン3つを横に並べる */
+/* ボタン4つを 2列×2行 に並べる */
 .learn-bar__buttons {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
 #learn-bar button {
-  flex: 1;
   padding: 8px 4px;
   border: 1px solid #4b5563;
   border-radius: 8px;
@@ -51,6 +51,28 @@
 
 #learn-bar button:hover {
   background-color: #374151;
+}
+
+/* 5つ目のボタンは数が余るので、1行まるごと使う */
+#learn-bar button:last-child {
+  grid-column: 1 / -1;      /* 1列目の線から、最後の列の線まで広げる */
+}
+
+/* 比較ページへのリンク */
+.learn-bar__link {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background-color: #0f766e;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+  text-decoration: none;    /* リンクの下線を消す */
+}
+
+.learn-bar__link:hover {
+  background-color: #0d9488;
 }
 
 /* ONになっているボタン（aria-pressed="true"）は青く光らせる */
@@ -213,8 +235,288 @@ body.learn-inspect .learn-hover {
 }
 
 
+/* 吹き出しの中：余白の数値などをまとめる箱 */
+.tip__box {
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background-color: #020617;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11.5px;
+}
+
+/* 吹き出しの中：色の見本（小さな四角） */
+.tip__sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.tip__sw--margin  { background-color: rgb(246, 178, 107); } /* オレンジ */
+.tip__sw--border  { background-color: rgb(255, 229, 153); } /* 黄 */
+.tip__sw--padding { background-color: rgb(147, 196, 125); } /* 緑 */
+.tip__sw--content { background-color: rgb(111, 168, 220); } /* 青 */
+
+
 /* ----------------------------------------------------------
-   4. スマホなど狭い画面では、ボタンを少し小さく
+   4. ③ の余白の色分け（ボックスモデル）
+   JavaScript が置いた板の「枠線の太さ」＝余白の大きさ になっています
+   ---------------------------------------------------------- */
+#learn-boxmodel,
+#learn-layout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;     /* マウス操作のじゃまをしない */
+}
+
+#learn-boxmodel { z-index: 9997; }
+#learn-layout   { z-index: 9996; }
+
+.learn-bm {
+  position: absolute;
+  box-sizing: border-box;   /* 幅に枠線を含める → 内側は透明のまま */
+  border-style: solid;
+  border-color: transparent;
+}
+.learn-bm--margin  { border-color: rgba(246, 178, 107, 0.6); }  /* margin：オレンジ */
+.learn-bm--border  { border-color: rgba(255, 229, 153, 0.85); } /* border：黄 */
+.learn-bm--padding { border-color: rgba(147, 196, 125, 0.6); }  /* padding：緑 */
+.learn-bm--content {                                             /* 中身：青 */
+  border-width: 0;
+  background-color: rgba(111, 168, 220, 0.4);
+}
+
+
+/* ----------------------------------------------------------
+   5. ④ レイアウト表示（grid / flex）
+   ---------------------------------------------------------- */
+
+/* grid / flex の箱を囲む紫の枠 */
+.learn-ly-frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid rgba(168, 85, 247, 0.9);
+}
+
+/* grid の1列ぶんの領域（左右に点線） */
+.learn-ly-track {
+  position: absolute;
+  box-sizing: border-box;
+  border-left: 1px dashed #c084fc;
+  border-right: 1px dashed #c084fc;
+  background-color: rgba(192, 132, 252, 0.07);
+}
+
+/* 「1列目 240px」のラベル */
+.learn-ly-tracklabel {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background-color: #c084fc;
+  color: #000;
+  font: bold 10px/1.5 Consolas, "Courier New", monospace;
+  white-space: nowrap;
+}
+
+/* gap（すき間）：紫の斜線をくり返しのグラデーションで描く */
+.learn-ly-gap {
+  position: absolute;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(192, 132, 252, 0.65) 0 3px,
+    transparent 3px 7px
+  );
+}
+
+/* 右上の名札「grid ｜ 2列（…）｜ gap 40px」 */
+.learn-ly-badge {
+  position: absolute;
+  padding: 1px 6px;
+  border-radius: 0 0 0 4px;
+  background-color: #a855f7;
+  color: #fff;
+  font: bold 11px/1.5 Consolas, "Courier New", monospace;
+  white-space: nowrap;
+}
+
+
+/* ----------------------------------------------------------
+   6. ⑤ 画面幅メーター（画面の上に固定表示）
+   ---------------------------------------------------------- */
+#learn-meter {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  padding: 8px 20px 10px;
+  background-color: rgba(17, 24, 39, 0.95);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-family: system-ui, "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#learn-meter[hidden] {
+  display: none;
+}
+
+/* 1行目：「今の画面幅：1280 px」と「PC用レイアウト」 */
+.meter__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.meter__width b {
+  color: #7dd3fc;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 20px;
+}
+
+.meter__mode {
+  padding: 1px 10px;
+  border-radius: 999px;     /* 大きな数字にすると、両端が丸いカプセル型になる */
+  font-weight: bold;
+}
+.meter__mode.is-pc { background-color: #2563eb; } /* PC：青 */
+.meter__mode.is-sp { background-color: #ea580c; } /* スマホ：オレンジ */
+
+/* 定規（灰色の細長いバー） */
+.meter__ruler {
+  position: relative;       /* 中の印や丸の位置の基準 */
+  height: 8px;
+  margin: 24px 8px 32px;    /* 上は境目の文字、下はスマホ等の文字のための余白 */
+  border-radius: 4px;
+  background-color: #374151;
+}
+
+/* 0 から今の幅までを塗る部分 */
+.meter__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.15s;  /* 幅の変化をなめらかに */
+}
+.meter__fill.is-pc { background-color: #3b82f6; }
+.meter__fill.is-sp { background-color: #f97316; }
+
+/* 700px の境目の赤い線 */
+.meter__bp {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 2px;
+  background-color: #f87171;
+}
+
+.meter__bp span {
+  position: absolute;
+  bottom: 100%;             /* 線のすぐ上に置く */
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fca5a5;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* 375 / 768 / 1280 の目印 */
+.meter__tick {
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  color: #9ca3af;
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 目印の小さな縦線（::before で作る） */
+.meter__tick::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 1px;
+  height: 5px;
+  background-color: #6b7280;
+}
+
+/* 今の幅を示す白い丸 */
+.meter__now {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #93c5fd;
+  border-radius: 50%;
+  background-color: #fff;
+  transform: translate(-50%, -50%);  /* 丸の中心を、指定した位置に合わせる */
+  transition: left 0.15s;
+}
+
+/* 今効いている設定の一覧 */
+.meter__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #e5e7eb;
+  font-family: Consolas, "Courier New", "Meiryo", monospace;
+  font-size: 11.5px;
+}
+
+.meter__list b {
+  color: #fbbf24;
+}
+
+/* 境目をまたいだときのお知らせ */
+#learn-toast {
+  position: fixed;
+  top: 170px;
+  left: 50%;
+  z-index: 10002;
+  max-width: 90vw;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background-color: #f97316;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font: bold 14px/1.5 system-ui, "Yu Gothic UI", "Meiryo", sans-serif;
+  text-align: center;
+  transform: translateX(-50%);
+  opacity: 0;               /* ふだんは透明で見えない */
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+#learn-toast.is-show {
+  opacity: 1;               /* class が付いたときだけ見える */
+}
+
+
+/* ----------------------------------------------------------
+   7. 比較ページ（responsive.html）の枠の中では、学習用の部品をすべて隠す
+   ---------------------------------------------------------- */
+html.learn-embed .learn-ui {
+  display: none !important;
+}
+
+
+/* ----------------------------------------------------------
+   8. スマホなど狭い画面では、ボタンを少し小さく
    ---------------------------------------------------------- */
 @media (max-width: 500px) {
   #learn-bar {

@@ -13,6 +13,15 @@
   'use strict'; // うっかりミスをエラーとして教えてくれるモード
 
   // ----------------------------------------------------------
+  // 0. 比較ページ（responsive.html）の枠の中で表示されているとき
+  //    URL の最後に「?embed=1」が付いていたら、学習パネルを隠して何もしない
+  // ----------------------------------------------------------
+  if (new URLSearchParams(window.location.search).has('embed')) {
+    document.documentElement.classList.add('learn-embed'); // learn.css でパネルを非表示にする目印
+    return; // ここで終わり（以下の学習モードの機能は使わない）
+  }
+
+  // ----------------------------------------------------------
   // 1. ページの中から、使う部品を探して取ってくる
   // ----------------------------------------------------------
   const mainCss = document.getElementById('main-css');   // style.css を読み込んでいる <link>
@@ -28,11 +37,13 @@
   const DESCRIPTIONS = {
     nocss: '① style.css を外しました。残っているのが HTML（中身・骨組み）だけの姿です。CSS が「見た目」を担当していることが分かります。',
     boxes: '② すべての要素（タグ）を点線の箱で囲みました。HTML は「箱の中に箱が入る」入れ子でできています。色は入れ子の深さです。',
-    inspect: '③ 気になる場所にマウスを乗せてみてください。タグの名前と、そこに効いている CSS が吹き出しで出ます。'
+    inspect: '③ 気になる場所にマウスを乗せてみてください。タグの名前と効いている CSS が吹き出しで出て、余白（margin・padding）も色分けで表示されます。',
+    layout: '④ grid と flex を使っている箱に、紫の枠・列の区切り（点線）・gap（斜線）を表示しました。画面の幅を変えると、列の数や幅が変わる様子も見られます。',
+    responsive: '⑤ 画面の上に、今の画面幅とレイアウトが切り替わる境目（700px）を表示しました。ブラウザの右端をドラッグして幅を変えてみてください。'
   };
 
-  // 3つのスイッチが今ONかOFFかを覚えておく入れ物
-  const state = { nocss: false, boxes: false, inspect: false };
+  // 5つのスイッチが今ONかOFFかを覚えておく入れ物
+  const state = { nocss: false, boxes: false, inspect: false, layout: false, responsive: false };
 
   // ボタンにマウスを乗せたときに出す「仕組みの解説」
   //   summary：ひとことで言うと
@@ -82,6 +93,7 @@
       steps: [
         '「mouseover（マウスが要素に乗った）」という出来事を、JavaScript が見張っています。',
         '乗った要素に class="learn-hover" を付け、learn.css の設定で青い枠を表示します。',
+        'getComputedStyle で margin・border・padding の実際の太さを測り、オレンジ・黄・緑・青の板を重ねて色分けします。',
         'HTML に書いておいた data-learn="…" の文章を読み出して、💡の解説として表示します。',
         'style.css のルールを1つずつ調べ、el.matches(セレクタ) で「この要素に当てはまるか」を確かめて表示します。'
       ],
@@ -95,6 +107,43 @@
         '  el.matches(\'.hero__title\');  // セレクタが当てはまる?\n' +
         '});',
       point: '自分で data-learn="…" を書き足せば、好きな場所に解説を増やせます。'
+    },
+    layout: {
+      title: '④ レイアウト表示 の仕組み',
+      summary: 'display: grid / flex を使っている箱を探し、列の区切りと gap（すき間）を紫色で描いています。',
+      steps: [
+        'JavaScript が、ページ内のすべての要素の display を getComputedStyle で調べ、grid か flex の箱を探します。',
+        'grid の箱は、grid-template-columns の「実際の幅（px）」を読み取り、1列ずつ点線の枠を描きます。',
+        '列と列の間には column-gap、行と行の間には row-gap の幅だけ、紫の斜線を描きます。',
+        'flex の箱は、中の要素（子ども）の位置を測って、そのすぐ後ろに gap の幅だけ斜線を描きます。'
+      ],
+      code:
+        '// learn.js\n' +
+        'const cs = getComputedStyle(el);\n' +
+        'cs.display;             // \'grid\' や \'flex\'\n' +
+        'cs.gridTemplateColumns; // 例：\'240px 553px\'\n' +
+        'cs.columnGap;           // 例：\'40px\'',
+      point: 'style.css に「1fr」と書いてあっても、ブラウザが計算した実際の幅（px）が分かります。画面の幅を変えて、列がどう変わるか見てみましょう。'
+    },
+    responsive: {
+      title: '⑤ 画面幅メーター の仕組み',
+      summary: '画面の幅を測り、メディアクエリ（@media）が今効いているかどうかを調べて表示しています。',
+      steps: [
+        'window.innerWidth で、今の画面の幅（px）を測ります。',
+        'window.matchMedia(\'(max-width: 700px)\') で、style.css のメディアクエリと同じ条件に「今あてはまるか」を調べます。',
+        '「resize（画面の大きさが変わった）」という出来事を見張り、そのたびに表示を更新します。',
+        'タイトルの文字の大きさやカードの列の数は、getComputedStyle で「計算後の値」を読み取っています。'
+      ],
+      code:
+        '/* style.css：700px以下のときだけ効く */\n' +
+        '@media (max-width: 700px) {\n' +
+        '  .profile {\n' +
+        '    grid-template-columns: 1fr;\n' +
+        '  }\n' +
+        '}\n\n' +
+        '// learn.js：同じ条件を JavaScript で調べる\n' +
+        'window.matchMedia(\'(max-width: 700px)\').matches;',
+      point: 'ブラウザの右端をドラッグして幅を変えてみましょう。700px をまたいだ瞬間にレイアウトが切り替わります。'
     }
   };
 
@@ -185,6 +234,408 @@
 
 
   // ----------------------------------------------------------
+  // 4-2. 余白とレイアウトを描くための道具
+  // ----------------------------------------------------------
+
+  // 「48px」のような文字を、計算できる数字の 48 に変える（読めないときは 0）
+  function px(value) {
+    return parseFloat(value) || 0;
+  }
+
+  // 上・右・下・左の4つの値をまとめて取り出す
+  // 例）sides(cs, 'padding') → padding-top / -right / -bottom / -left
+  //     sides(cs, 'border', '-width') → border-top-width など
+  function sides(cs, prefix, suffix) {
+    suffix = suffix || '';
+    return {
+      t: px(cs.getPropertyValue(prefix + '-top' + suffix)),
+      r: px(cs.getPropertyValue(prefix + '-right' + suffix)),
+      b: px(cs.getPropertyValue(prefix + '-bottom' + suffix)),
+      l: px(cs.getPropertyValue(prefix + '-left' + suffix))
+    };
+  }
+
+  // 透明な層の上に、指定した位置・大きさの板（div）を1枚置く
+  function addPlate(parent, className, x, y, w, h) {
+    const d = document.createElement('div');
+    d.className = className;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    d.style.width = Math.max(0, w) + 'px';
+    d.style.height = Math.max(0, h) + 'px';
+    parent.appendChild(d);
+    return d;
+  }
+
+  // 透明な層を作ってページに追加する
+  function createLayer(id) {
+    const d = document.createElement('div');
+    d.id = id;
+    d.className = 'learn-ui';
+    document.body.appendChild(d);
+    return d;
+  }
+
+  // gap の値（'16px' や 'normal'）を数字にする（normal は 0）
+  function gapPx(value) {
+    return value === 'normal' ? 0 : px(value);
+  }
+
+  // grid の列や行の幅の一覧（'240px 553.6px'）を数字の配列 [240, 553.6] にする
+  function parseTracks(value) {
+    return value.split(/\s+/).filter(function (s) {
+      return /px$/.test(s);
+    }).map(px);
+  }
+
+  // grid / flex の箱かどうかと、そのレイアウトのまとめを文字で返す（どちらでもなければ null）
+  function layoutSummary(cs) {
+    const d = cs.display;
+    if (d === 'grid' || d === 'inline-grid') {
+      const cols = parseTracks(cs.gridTemplateColumns).map(function (w) { return Math.round(w) + 'px'; });
+      const cg = Math.round(gapPx(cs.columnGap));
+      const rg = Math.round(gapPx(cs.rowGap));
+      const gapText = (cg === rg) ? 'gap ' + cg + 'px' : 'gap 縦' + rg + ' 横' + cg + 'px';
+      return 'grid ｜ ' + cols.length + '列（' + cols.join(' + ') + '）｜ ' + gapText;
+    }
+    if (d === 'flex' || d === 'inline-flex') {
+      const isRow = cs.flexDirection.indexOf('row') === 0;
+      const g = Math.round(gapPx(isRow ? cs.columnGap : cs.rowGap));
+      return 'flex ｜ ' + (isRow ? '横並び' : '縦並び') + ' ｜ ' + (g > 0 ? 'gap ' + g + 'px' : 'gap なし');
+    }
+    return null;
+  }
+
+
+  // ----------------------------------------------------------
+  // 4-3. ③ の強化：マウスを乗せた箱の余白を色分けする（ボックスモデル）
+  //   オレンジ＝margin（外側の余白） 黄＝border（枠線）
+  //   緑＝padding（内側の余白）      青＝content（中身）
+  // ----------------------------------------------------------
+  const boxLayer = createLayer('learn-boxmodel');
+
+  function drawBoxModel(el) {
+    boxLayer.innerHTML = ''; // 前の表示を消す
+    if (!el) return;
+
+    const cs = window.getComputedStyle(el);
+    const r = el.getBoundingClientRect(); // border の外側までの四角
+    const x = r.left + window.scrollX;
+    const y = r.top + window.scrollY;
+    const m = sides(cs, 'margin');
+    const b = sides(cs, 'border', '-width');
+    const p = sides(cs, 'padding');
+    // マイナスの margin は描けないので 0 として扱う
+    const mt = Math.max(0, m.t), mr = Math.max(0, m.r), mb = Math.max(0, m.b), ml = Math.max(0, m.l);
+
+    // 板の「枠線の太さ」を余白の大きさにすると、ドーナツ型にその部分だけ塗れる
+    function band(cls, bx, by, bw, bh, t, rr, bb, l) {
+      const d = addPlate(boxLayer, 'learn-bm ' + cls, bx, by, bw, bh);
+      d.style.borderWidth = t + 'px ' + rr + 'px ' + bb + 'px ' + l + 'px';
+    }
+
+    // 外側から順に：margin → border → padding → 中身
+    band('learn-bm--margin', x - ml, y - mt, r.width + ml + mr, r.height + mt + mb, mt, mr, mb, ml);
+    band('learn-bm--border', x, y, r.width, r.height, b.t, b.r, b.b, b.l);
+    band('learn-bm--padding', x + b.l, y + b.t, r.width - b.l - b.r, r.height - b.t - b.b, p.t, p.r, p.b, p.l);
+    addPlate(boxLayer, 'learn-bm learn-bm--content',
+      x + b.l + p.l, y + b.t + p.t,
+      r.width - b.l - b.r - p.l - p.r, r.height - b.t - b.b - p.t - p.b);
+  }
+
+  // 吹き出しに入れる「余白の数値」のHTML
+  function buildBoxModelHtml(el) {
+    const cs = window.getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const m = sides(cs, 'margin');
+    const b = sides(cs, 'border', '-width');
+    const p = sides(cs, 'padding');
+
+    // 4方向が同じなら「48px」、違えば「上48 右40 下48 左40px」と書く
+    function fmt(s) {
+      const v = [s.t, s.r, s.b, s.l].map(Math.round);
+      if (v[0] === v[1] && v[1] === v[2] && v[2] === v[3]) return v[0] + 'px';
+      return '上' + v[0] + ' 右' + v[1] + ' 下' + v[2] + ' 左' + v[3] + 'px';
+    }
+    const cw = Math.round(r.width - b.l - b.r - p.l - p.r);
+    const ch = Math.round(r.height - b.t - b.b - p.t - p.b);
+
+    let html = '<div class="tip__head">📏 余白（ボックスモデル）</div>';
+    html += '<div class="tip__box">';
+    html += '<div><span class="tip__sw tip__sw--margin"></span>margin　' + fmt(m) + '</div>';
+    html += '<div><span class="tip__sw tip__sw--border"></span>border　' + fmt(b) + '</div>';
+    html += '<div><span class="tip__sw tip__sw--padding"></span>padding ' + fmt(p) + '</div>';
+    html += '<div><span class="tip__sw tip__sw--content"></span>中身　　横' + cw + ' × 縦' + ch + 'px</div>';
+    html += '</div>';
+
+    // grid / flex の箱なら、レイアウトの情報も足す
+    const summary = layoutSummary(cs);
+    if (summary) {
+      html += '<div class="tip__head">📐 レイアウト</div>';
+      html += '<div class="tip__box">' + escapeHtml(summary) + '</div>';
+    }
+    return html;
+  }
+
+
+  // ----------------------------------------------------------
+  // 4-4. ④ レイアウト表示：grid / flex の列と gap を描く
+  // ----------------------------------------------------------
+  const layoutLayer = createLayer('learn-layout');
+
+  function drawLayout() {
+    layoutLayer.innerHTML = ''; // いったん全部消す
+    if (!state.layout) return;  // ④がOFFなら何もしない
+
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+
+    getTargets().forEach(function (el) {
+      const cs = window.getComputedStyle(el);
+      const summary = layoutSummary(cs);
+      if (!summary) return; // grid でも flex でもない箱は飛ばす
+
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return; // 見えていない箱は飛ばす
+
+      // 箱の「中身の領域」（border と padding の内側）を計算
+      const b = sides(cs, 'border', '-width');
+      const p = sides(cs, 'padding');
+      const box = {
+        x: r.left + sx + b.l + p.l,
+        y: r.top + sy + b.t + p.t,
+        w: r.width - b.l - b.r - p.l - p.r,
+        h: r.height - b.t - b.b - p.t - p.b
+      };
+
+      // 箱全体を紫の枠で囲む
+      addPlate(layoutLayer, 'learn-ly-frame', r.left + sx, r.top + sy, r.width, r.height);
+
+      const d = cs.display;
+      if (d === 'grid' || d === 'inline-grid') {
+        drawGrid(cs, box);
+      } else {
+        drawFlex(el, cs, box);
+      }
+
+      // 右上に「grid ｜ 2列（240px + 553px）｜ gap 40px」のような名札を付ける
+      const badge = addPlate(layoutLayer, 'learn-ly-badge', 0, r.top + sy, 0, 0);
+      badge.style.width = 'auto';
+      badge.style.height = 'auto';
+      badge.textContent = summary;
+      badge.style.left = Math.max(0, r.right + sx - badge.offsetWidth) + 'px';
+    });
+  }
+
+  // grid の箱：1列ずつ点線の枠を描き、列と列・行と行の間に gap の斜線を描く
+  function drawGrid(cs, box) {
+    const cols = parseTracks(cs.gridTemplateColumns);
+    const rows = parseTracks(cs.gridTemplateRows);
+    const cg = gapPx(cs.columnGap);
+    const rg = gapPx(cs.rowGap);
+
+    // 列（たての区切り）
+    let x = box.x;
+    cols.forEach(function (w, i) {
+      const track = addPlate(layoutLayer, 'learn-ly-track', x, box.y, w, box.h);
+      const label = document.createElement('span');
+      label.className = 'learn-ly-tracklabel';
+      label.textContent = (i + 1) + '列目 ' + Math.round(w) + 'px';
+      track.appendChild(label);
+      x += w;
+      // 最後の列の後ろには gap は無い
+      if (i < cols.length - 1 && cg > 0) {
+        addPlate(layoutLayer, 'learn-ly-gap', x, box.y, cg, box.h);
+        x += cg;
+      }
+    });
+
+    // 行と行の間の gap（よこの斜線）
+    let y = box.y;
+    rows.forEach(function (h, i) {
+      y += h;
+      if (i < rows.length - 1 && rg > 0) {
+        addPlate(layoutLayer, 'learn-ly-gap', box.x, y, box.w, rg);
+        y += rg;
+      }
+    });
+  }
+
+  // flex の箱：子どもの要素のすぐ後ろに、gap の幅だけ斜線を描く
+  function drawFlex(el, cs, box) {
+    const isRow = cs.flexDirection.indexOf('row') === 0;      // 横並びかどうか
+    const gap = gapPx(isRow ? cs.columnGap : cs.rowGap);
+    if (gap <= 0) return; // gap を使っていなければ描くものは無い
+
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+
+    // 並んでいる子ども（absolute で浮いているものは並びに入らないので除く）
+    const kids = Array.from(el.children).filter(function (c) {
+      const s = window.getComputedStyle(c);
+      return s.position !== 'absolute' && s.position !== 'fixed' && s.display !== 'none';
+    });
+
+    // 最後の子どもの後ろには gap は無いので、最後以外について描く
+    kids.slice(0, -1).forEach(function (c) {
+      const cr = c.getBoundingClientRect();
+      const m = sides(window.getComputedStyle(c), 'margin');
+      if (isRow) {
+        const gx = cr.right + sx + m.r; // 子どもの margin の外側から gap が始まる
+        if (gx + gap > box.x + box.w + 1) return; // 行の折り返し地点なら描かない
+        addPlate(layoutLayer, 'learn-ly-gap', gx, cr.top + sy - m.t, gap, cr.height + m.t + m.b);
+      } else {
+        const gy = cr.bottom + sy + m.b;
+        if (gy + gap > box.y + box.h + 1) return;
+        addPlate(layoutLayer, 'learn-ly-gap', cr.left + sx - m.l, gy, cr.width + m.l + m.r, gap);
+      }
+    });
+  }
+
+
+  // ----------------------------------------------------------
+  // 4-5. ⑤ 画面幅メーター：今の画面幅と、メディアクエリの状態を表示する
+  // ----------------------------------------------------------
+  const BREAKPOINT = 700;   // style.css の @media (max-width: 700px) と同じ数字（＝境目）
+  const METER_MAX = 1600;   // 定規の右端を何pxにするか
+  // style.css のメディアクエリと同じ条件を JavaScript で用意する
+  const spQuery = window.matchMedia('(max-width: ' + BREAKPOINT + 'px)');
+
+  // 定規の上に印を付ける代表的な画面幅
+  const DEVICE_TICKS = [
+    { w: 375, name: '📱スマホ' },
+    { w: 768, name: 'タブレット' },
+    { w: 1280, name: '💻PC' }
+  ];
+
+  // 定規の左端からの位置（%）に変換する
+  function meterPercent(w) {
+    return Math.min(100, (w / METER_MAX) * 100);
+  }
+
+  // メーター本体を作ってページに追加（最初は hidden で隠しておく）
+  const meter = document.createElement('div');
+  meter.id = 'learn-meter';
+  meter.className = 'learn-ui';
+  meter.hidden = true;
+  meter.innerHTML =
+    '<div class="meter__top">' +
+      '<span class="meter__width">今の画面幅：<b data-meter="width"></b> px</span>' +
+      '<span class="meter__mode" data-meter="mode"></span>' +
+    '</div>' +
+    '<div class="meter__ruler">' +
+      '<div class="meter__fill" data-meter="fill"></div>' +
+      '<div class="meter__bp" style="left:' + meterPercent(BREAKPOINT) + '%"><span>' + BREAKPOINT + 'px ここが境目</span></div>' +
+      DEVICE_TICKS.map(function (t) {
+        return '<div class="meter__tick" style="left:' + meterPercent(t.w) + '%">' + t.w + '<br>' + t.name + '</div>';
+      }).join('') +
+      '<div class="meter__now" data-meter="now"></div>' +
+    '</div>' +
+    '<ul class="meter__list" data-meter="list"></ul>';
+  document.body.appendChild(meter);
+
+  // メーターの中の部品を名前で取り出す
+  function meterPart(name) {
+    return meter.querySelector('[data-meter="' + name + '"]');
+  }
+
+  // 境目をまたいだときに出す、お知らせ（数秒で消える）
+  const toast = document.createElement('div');
+  toast.id = 'learn-toast';
+  toast.className = 'learn-ui';
+  document.body.appendChild(toast);
+  let toastTimer = null;
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('is-show');
+    clearTimeout(toastTimer); // 前のタイマーが残っていたら取り消す
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('is-show');
+    }, 2800); // 2.8秒後に消す
+  }
+
+  // 「今効いている設定」の一覧を作る
+  function buildMeterList(w) {
+    const items = [];
+    const isSp = spQuery.matches;
+
+    // (1) メディアクエリ
+    items.push('@media (max-width: ' + BREAKPOINT + 'px) → <b>' +
+      (isSp ? 'あてはまる ✅（スマホ用CSSが効いている）' : 'あてはまらない ⬜') + '</b>');
+
+    if (state.nocss) {
+      items.push('<b>※ 今は「① CSSをオフ」中なので、下の数値は変化しません</b>');
+    }
+
+    // (2) タイトルの文字の大きさ：clamp(3.5rem, 13vw, 9rem)
+    const title = document.querySelector('.hero__title');
+    if (title) {
+      const rem = px(window.getComputedStyle(document.documentElement).fontSize); // 1rem が何pxか
+      const min = 3.5 * rem;
+      const max = 9 * rem;
+      const ideal = 0.13 * w; // 13vw ＝ 画面幅の13%
+      let how = '13vw で変化中';
+      if (ideal < min) how = '最小値 3.5rem で止まっている';
+      if (ideal > max) how = '最大値 9rem で止まっている';
+      const actual = Math.round(px(window.getComputedStyle(title).fontSize));
+      items.push('タイトル文字 clamp(3.5rem, 13vw, 9rem) → <b>' + actual + 'px</b>（' + how + '）');
+    }
+
+    // (3) 趣味カードの列の数：repeat(auto-fit, minmax(150px, 1fr))
+    const cards = document.querySelector('.cards');
+    if (cards) {
+      const n = parseTracks(window.getComputedStyle(cards).gridTemplateColumns).length;
+      items.push('趣味カード auto-fit → <b>' + (n > 0 ? n + '列' : 'grid なし') + '</b>');
+    }
+
+    // (4) プロフィール：700px を境に 2列 ⇔ 1列
+    const profile = document.querySelector('.profile');
+    if (profile) {
+      const n = parseTracks(window.getComputedStyle(profile).gridTemplateColumns).length;
+      items.push('プロフィール → <b>' + (n >= 2 ? '2列（写真｜データ を横並び）' : n === 1 ? '1列（縦並び）' : 'grid なし') + '</b>');
+    }
+
+    // (5) 本文の幅：max-width: 960px
+    const container = document.querySelector('.container');
+    if (container) {
+      items.push('本文の幅 max-width: 960px → <b>' + Math.round(container.getBoundingClientRect().width) + 'px</b>');
+    }
+
+    return items.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  }
+
+  // メーターの表示を、今の画面幅に合わせて更新する
+  function updateMeter() {
+    if (!state.responsive) return; // ⑤がOFFなら何もしない
+
+    const w = window.innerWidth;     // 今の画面の幅
+    const isSp = spQuery.matches;    // 700px以下かどうか
+    const pct = meterPercent(w);
+
+    meterPart('width').textContent = w;
+    const mode = meterPart('mode');
+    mode.textContent = isSp ? '📱 スマホ用レイアウト' : '💻 PC用レイアウト';
+    mode.className = 'meter__mode ' + (isSp ? 'is-sp' : 'is-pc');
+
+    const fill = meterPart('fill');
+    fill.style.width = pct + '%';
+    fill.className = 'meter__fill ' + (isSp ? 'is-sp' : 'is-pc');
+    meterPart('now').style.left = pct + '%';
+
+    meterPart('list').innerHTML = buildMeterList(w);
+  }
+
+  // 700px の境目をまたいだ瞬間に、お知らせを出す
+  spQuery.addEventListener('change', function (event) {
+    if (!state.responsive) return;
+    showToast(event.matches
+      ? '📱 ' + BREAKPOINT + 'px 以下になりました → スマホ用のCSSが効き始めました'
+      : '💻 ' + (BREAKPOINT + 1) + 'px 以上になりました → PC用のレイアウトに戻りました');
+  });
+
+
+  // ----------------------------------------------------------
   // 5. ③ マウスで解説：吹き出しの中身を作る
   // ----------------------------------------------------------
 
@@ -265,6 +716,9 @@
       html += '<div class="tip__note">💡 ' + escapeHtml(el.dataset.learn) + '</div>';
     }
 
+    // (2-2) 余白（margin・border・padding）の数値と、grid / flex の情報
+    html += buildBoxModelHtml(el);
+
     // (3) 効いているCSS
     if (state.nocss) {
       html += '<div class="tip__head">🎨 効いているCSS</div>';
@@ -303,15 +757,14 @@
     tip.style.top = Math.max(8, y) + 'px';
   }
 
-  let currentEl = null;     // 今マウスが乗っている要素
-  let currentButton = null; // 今マウスが乗っている学習ボタン（乗っていなければ null）
+  let currentEl = null;           // 今マウスが乗っている要素
   let lastMouse = { x: 0, y: 0 }; // 最後にマウスがあった位置
 
-  // 青い囲みと吹き出しを消す
+  // 青い囲み・余白の色分け・吹き出しを消す
   function hideTip() {
     if (currentEl) currentEl.classList.remove('learn-hover');
     currentEl = null;
-    currentButton = null;
+    drawBoxModel(null);
     tip.hidden = true;
   }
 
@@ -338,7 +791,7 @@
   function showButtonTip(button) {
     if (currentEl) currentEl.classList.remove('learn-hover'); // ページ側の青い枠は消す
     currentEl = null;
-    currentButton = button;
+    drawBoxModel(null); // 余白の色分けも消す
     tip.innerHTML = buildButtonTip(button.dataset.mode);
     tip.hidden = false;
     positionTip(lastMouse.x, lastMouse.y);
@@ -367,11 +820,10 @@
       hideTip();
       return;
     }
-    currentButton = null;
-
     if (currentEl) currentEl.classList.remove('learn-hover');
     currentEl = el;
     el.classList.add('learn-hover');
+    drawBoxModel(el); // 余白を色分けして重ねる
 
     tip.innerHTML = buildTip(el);
     tip.hidden = false;
@@ -404,6 +856,14 @@
       document.body.classList.toggle('learn-inspect', on);
       if (!on) hideTip();
     }
+    if (mode === 'layout') {
+      // 実際に線を描くのは、下の drawLayout()
+      document.body.classList.toggle('learn-layout', on);
+    }
+    if (mode === 'responsive') {
+      // メーターを出したり隠したりする（中身の更新は下の updateMeter()）
+      meter.hidden = !on;
+    }
 
     // ボタンの見た目（青く光るかどうか）を今の状態に合わせる
     buttons.forEach(function (b) {
@@ -413,11 +873,18 @@
     // 説明文を切り替える
     desc.textContent = on ? DESCRIPTIONS[mode] : DEFAULT_DESC;
 
-    // CSSのON/OFFでレイアウトが変わるので、少し待ってからラベルを描き直す
-    requestAnimationFrame(drawLabels);
+    // CSSのON/OFFでレイアウトが変わるので、少し待ってからラベルと線を描き直す
+    requestAnimationFrame(redrawAll);
   }
 
-  // 3つのボタンそれぞれに「押されたら setMode する」という命令を付ける
+  // ②のラベル・④の線・⑤のメーターを、今の画面に合わせて描き直す
+  function redrawAll() {
+    drawLabels();
+    drawLayout();
+    updateMeter();
+  }
+
+  // 5つのボタンそれぞれに「押されたら setMode する」という命令を付ける
   buttons.forEach(function (button) {
     button.addEventListener('click', function () {
       const mode = button.dataset.mode;
@@ -427,7 +894,7 @@
     });
   });
 
-  // 画面の大きさが変わったり、ページの読み込みが終わったりしたらラベルを描き直す
-  window.addEventListener('resize', drawLabels);
-  window.addEventListener('load', drawLabels);
+  // 画面の大きさが変わったり、ページの読み込みが終わったりしたら描き直す
+  window.addEventListener('resize', redrawAll);
+  window.addEventListener('load', redrawAll);
 })();

@@ -223,7 +223,8 @@
     <h1>📱💻 レスポンシブ比較ビュー</h1>
     <p>
       同じ <code>index.html</code> を、ちがう画面の幅で同時に表示しています。<br>
-      レイアウトが切り替わる境目は <span class="bp">700px</span>（style.css の <code>@media (max-width: 700px)</code>）です。
+      style.css は<b>スマホファースト</b>で書かれています。スマホ用のCSSが基本で、
+      幅が <span class="bp">701px以上</span> のときだけ <code>@media (min-width: 701px)</code> の中の PC用CSS が追加されます。
     </p>
     <a class="back" href="index.html">← 自己紹介ページに戻る</a>
   </header>
@@ -277,8 +278,8 @@
     <div class="quick" id="quick">
       <span>すぐに切り替え：</span>
       <button type="button" data-w="375">375px</button>
-      <button type="button" data-w="700">700px（境目）</button>
-      <button type="button" data-w="701">701px</button>
+      <button type="button" data-w="700">700px</button>
+      <button type="button" data-w="701">701px（ここからPC用）</button>
       <button type="button" data-w="768">768px</button>
       <button type="button" data-w="1280">1280px</button>
     </div>
@@ -295,8 +296,8 @@
     <h2>③ このページで使っているレスポンシブの仕組み</h2>
     <dl class="points">
       <div class="point">
-        <dt>① メディアクエリ <code>@media</code></dt>
-        <dd>「画面の幅が700px以下のときだけ、このCSSを使う」という条件付きのCSS。スマホではプロフィールが縦並びになり、旅のルートが2列×2行になります。</dd>
+        <dt>① スマホファースト ＋ メディアクエリ <code>@media (min-width: 701px)</code></dt>
+        <dd>まずスマホ用（プロフィールは縦並び、旅のルートは2列×2行）を基本として書き、「画面の幅が701px以上のときだけ」PC用の設定（横並び、横一列）を追加しています。広い画面ほど設定が増えていく考え方です。</dd>
       </div>
       <div class="point">
         <dt>② <code>clamp(最小, 理想, 最大)</code></dt>
@@ -325,16 +326,16 @@
     (function () {
       'use strict';
 
-      const BREAKPOINT = 700; // style.css の @media (max-width: 700px) と同じ数字
+      const PC_MIN = 701; // style.css の @media (min-width: 701px) と同じ数字
       // 「?embed=1」を付けると、枠の中では学習パネルが表示されなくなる（learn.js で判定）
       const PAGE = 'index.html?embed=1';
       let currentHash = 'profile'; // 今表示している場所（最初はプロフィール）
 
-      // 幅から「スマホ用CSSが効くかどうか」のラベルを作る
+      // 幅から「PC用CSSが追加されるかどうか」のラベルを作る（スマホファースト）
       function tagInfo(w) {
-        return w <= BREAKPOINT
-          ? { text: 'スマホ用CSS 有効（700px以下）', cls: 'tag is-sp' }
-          : { text: 'PC用レイアウト（701px以上）', cls: 'tag is-pc' };
+        return w >= PC_MIN
+          ? { text: 'スマホ用 ＋ PC用CSS 追加（701px以上）', cls: 'tag is-pc' }
+          : { text: 'スマホ用の基本CSSのみ（700px以下）', cls: 'tag is-sp' };
       }
 
       // iframe を「本当の幅 w × 高さ h」で表示してから、scale 倍に縮める

@@ -1,6 +1,8 @@
 /* ==========================================================
    style.css：ページの「見た目」をすべて決めるファイル
    テーマ：VIVANT風の「極秘ファイル」と「砂漠の夕日」
+   設計　：スマホファースト
+           （スマホ用を基本に書き、広い画面用の設定は一番下の @media で足す）
 
    ▼ CSSの基本の形
      セレクタ { プロパティ: 値; }
@@ -248,17 +250,19 @@ body {
   color: var(--color-muted);
 }
 
-/* 「CLASSIFIED」のハンコ */
+/* 「CLASSIFIED」のハンコ
+   【スマホ（基本）】小さめにして、右上の角へ
+   → 広い画面では、一番下の @media で大きくします */
 .stamp {
   position: absolute;
-  top: 36px;
-  right: 28px;
+  top: 10px;
+  right: 10px;
   margin: 0;
   padding: 4px 14px;
   border: 3px solid var(--color-red);
   border-radius: 4px;
   font-family: var(--font-mono);
-  font-size: 1.1rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.2em;
   color: var(--color-red);
@@ -271,16 +275,20 @@ body {
    5. 01 プロフィール
    ---------------------------------------------------------- */
 
-/* 写真とデータを横に並べる */
+/* 写真とデータの並べ方
+   【スマホ（基本）】1列だけ ＝ 写真の下にデータが来る「縦並び」
+   → 広い画面では、一番下の @media で「横並び（2列）」にします */
 .profile {
   display: grid;
-  grid-template-columns: 240px 1fr;  /* 1列目は240px、2列目は残り全部（1fr） */
-  gap: 40px;
+  grid-template-columns: 1fr;  /* 1列だけ（幅いっぱい） */
+  gap: 24px;
   align-items: start;
 }
 
+/* 【スマホ（基本）】写真は220pxにして、真ん中に置く */
 .photo {
-  margin: 0;  /* figure タグに最初から付いている余白を消す */
+  width: 220px;
+  margin: 0 auto;  /* 左右の余白を auto にすると中央寄せになる（上下は0） */
 }
 
 /* ===== AIの解析画面（写真の上に透明な板を何枚も重ねる） ===== */
@@ -426,11 +434,13 @@ body {
   margin: 0;
 }
 
-/* データの1行：項目名と中身を横に並べる */
+/* データの1行
+   【スマホ（基本）】項目名の下に中身が来る「縦並び」
+   → 広い画面では、一番下の @media で「項目名｜中身」の横並びにします */
 .data__row {
   display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 2px;
   padding: 14px 0;
   border-bottom: 1px dashed var(--color-line);  /* dashed = 点線 */
 }
@@ -508,17 +518,24 @@ body {
   font-size: 1.2rem;
 }
 
+/* 旅のルート
+   【スマホ（基本）】2列×2行のマス目に並べる
+   → 広い画面では、一番下の @media で「横一列」に並べ直します */
 .route {
   position: relative;
-  display: flex;           /* 横一列に並べる */
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);  /* 同じ幅の列を2つ */
+  gap: 28px 16px;          /* 行の間28px、列の間16px */
   margin: 40px 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* ルートの点線（::before で作った線） */
+/* ルートの点線（::before で作った線）
+   【スマホ（基本）】2列だと線の位置がずれるので、表示しない
+   → 広い画面では、一番下の @media で表示します */
 .route::before {
+  display: none;
   content: "";
   position: absolute;
   top: 8px;                /* 赤い点の真ん中の高さ */
@@ -670,43 +687,48 @@ body {
 
 
 /* ----------------------------------------------------------
-   12. スマホなど、画面の幅が700px以下のときだけ効く設定
+   12. 画面の幅が701px以上（タブレット・PC）のときだけ「追加」する設定
    （これを「メディアクエリ」と呼びます）
+
+   ★ スマホファースト
+     このファイルは「スマホ用」を基本として上に書き、
+     画面が広いときだけ、ここで PC 用の設定を足して上書きしています。
+     min-width: 701px ＝「幅が 701px 以上なら」という意味です。
    ---------------------------------------------------------- */
-@media (max-width: 700px) {
-  /* 写真とデータを縦に並べる */
+@media (min-width: 701px) {
+  /* 写真とデータを横に並べる（1列目は240px、2列目は残り全部） */
   .profile {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
   }
 
+  /* 写真は列の幅いっぱいに戻し、中央寄せもやめる */
   .photo {
-    width: 220px;
-    margin: 0 auto;  /* 中央に寄せる */
+    width: auto;
+    margin: 0;
   }
 
-  /* データの項目名と中身も縦に並べる */
+  /* データの項目名と中身を横に並べる（項目名は110px） */
   .data__row {
-    grid-template-columns: 1fr;
-    gap: 2px;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
   }
 
-  /* ハンコを小さく、右上の角へ */
+  /* ハンコを大きくして、少し内側へ */
   .stamp {
-    top: 10px;
-    right: 10px;
-    font-size: 0.75rem;
+    top: 36px;
+    right: 28px;
+    font-size: 1.1rem;
   }
 
-  /* 旅のルートを2列×2行に並べ替える */
+  /* 旅のルートを横一列に並べる */
   .route {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 28px 16px;
+    display: flex;
+    gap: 16px;
   }
 
-  /* 2列にすると点線がずれるので、消す */
+  /* 横一列なら点線の位置が合うので、表示する */
   .route::before {
-    display: none;
+    display: block;
   }
 }

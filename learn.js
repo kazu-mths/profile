@@ -1,5 +1,5 @@
 // ==========================================================
-// learn.js：学習モード（右下の3つのボタン）を動かすプログラム
+// learn.js：学習モード（右下の5つのボタン）を動かすプログラム
 //
 // ※ このファイルは JavaScript（ページに「動き」を付ける言語）です。
 //   自己紹介ページのデザインには関係なく、
@@ -28,7 +28,7 @@
   const bar = document.getElementById('learn-bar');      // 右下のパネル
   const tip = document.getElementById('learn-tip');      // 吹き出し
   const desc = document.getElementById('learn-desc');    // ボタンの下の説明文
-  const buttons = bar.querySelectorAll('button[data-mode]'); // 3つのボタン
+  const buttons = bar.querySelectorAll('button[data-mode]'); // 5つのボタン
 
   // 何もONになっていないときの説明文
   const DEFAULT_DESC = desc.textContent;
@@ -39,7 +39,7 @@
     boxes: '② すべての要素（タグ）を点線の箱で囲みました。HTML は「箱の中に箱が入る」入れ子でできています。色は入れ子の深さです。',
     inspect: '③ 気になる場所にマウスを乗せてみてください。タグの名前と効いている CSS が吹き出しで出て、余白（margin・padding）も色分けで表示されます。',
     layout: '④ grid と flex を使っている箱に、紫の枠・列の区切り（点線）・gap（斜線）を表示しました。画面の幅を変えると、列の数や幅が変わる様子も見られます。',
-    responsive: '⑤ 画面の上に、今の画面幅とレイアウトが切り替わる境目（700px）を表示しました。ブラウザの右端をドラッグして幅を変えてみてください。'
+    responsive: '⑤ 画面の上に、今の画面幅と、PC用のCSSが追加される境目（701px）を表示しました。ブラウザの右端をドラッグして幅を変えてみてください。'
   };
 
   // 5つのスイッチが今ONかOFFかを覚えておく入れ物
@@ -127,23 +127,27 @@
     },
     responsive: {
       title: '⑤ 画面幅メーター の仕組み',
-      summary: '画面の幅を測り、メディアクエリ（@media）が今効いているかどうかを調べて表示しています。',
+      summary: '画面の幅を測り、メディアクエリ（@media）が今効いているかどうかを調べて表示しています。このページは「スマホファースト」で作られています。',
       steps: [
         'window.innerWidth で、今の画面の幅（px）を測ります。',
-        'window.matchMedia(\'(max-width: 700px)\') で、style.css のメディアクエリと同じ条件に「今あてはまるか」を調べます。',
-        '「resize（画面の大きさが変わった）」という出来事を見張り、そのたびに表示を更新します。',
-        'タイトルの文字の大きさやカードの列の数は、getComputedStyle で「計算後の値」を読み取っています。'
+        'window.matchMedia(\'(min-width: 701px)\') で、style.css のメディアクエリと同じ条件に「今あてはまるか」を調べます。',
+        'あてはまらない（700px以下）ときは、スマホ用の基本のCSSだけが効いています。あてはまると、PC用の設定が追加されます。',
+        '「resize（画面の大きさが変わった）」という出来事を見張り、そのたびに表示を更新します。'
       ],
       code:
-        '/* style.css：700px以下のときだけ効く */\n' +
-        '@media (max-width: 700px) {\n' +
+        '/* style.css：まずスマホ用（基本） */\n' +
+        '.profile {\n' +
+        '  grid-template-columns: 1fr;\n' +
+        '}\n\n' +
+        '/* 701px以上のときだけ PC用を追加 */\n' +
+        '@media (min-width: 701px) {\n' +
         '  .profile {\n' +
-        '    grid-template-columns: 1fr;\n' +
+        '    grid-template-columns: 240px 1fr;\n' +
         '  }\n' +
         '}\n\n' +
         '// learn.js：同じ条件を JavaScript で調べる\n' +
-        'window.matchMedia(\'(max-width: 700px)\').matches;',
-      point: 'ブラウザの右端をドラッグして幅を変えてみましょう。700px をまたいだ瞬間にレイアウトが切り替わります。'
+        'window.matchMedia(\'(min-width: 701px)\').matches;',
+      point: 'ブラウザの右端をドラッグして幅を変えてみましょう。700px と 701px の間をまたいだ瞬間にレイアウトが切り替わります。'
     }
   };
 
@@ -496,10 +500,11 @@
   // ----------------------------------------------------------
   // 4-5. ⑤ 画面幅メーター：今の画面幅と、メディアクエリの状態を表示する
   // ----------------------------------------------------------
-  const BREAKPOINT = 700;   // style.css の @media (max-width: 700px) と同じ数字（＝境目）
+  // ★ style.css は「スマホファースト」：スマホ用が基本で、701px以上のときだけ PC用を追加
+  const PC_MIN = 701;       // style.css の @media (min-width: 701px) と同じ数字（＝境目）
   const METER_MAX = 1600;   // 定規の右端を何pxにするか
   // style.css のメディアクエリと同じ条件を JavaScript で用意する
-  const spQuery = window.matchMedia('(max-width: ' + BREAKPOINT + 'px)');
+  const pcQuery = window.matchMedia('(min-width: ' + PC_MIN + 'px)');
 
   // 定規の上に印を付ける代表的な画面幅
   const DEVICE_TICKS = [
@@ -525,7 +530,7 @@
     '</div>' +
     '<div class="meter__ruler">' +
       '<div class="meter__fill" data-meter="fill"></div>' +
-      '<div class="meter__bp" style="left:' + meterPercent(BREAKPOINT) + '%"><span>' + BREAKPOINT + 'px ここが境目</span></div>' +
+      '<div class="meter__bp" style="left:' + meterPercent(PC_MIN) + '%"><span>' + PC_MIN + 'px〜 PC用を追加</span></div>' +
       DEVICE_TICKS.map(function (t) {
         return '<div class="meter__tick" style="left:' + meterPercent(t.w) + '%">' + t.w + '<br>' + t.name + '</div>';
       }).join('') +
@@ -558,11 +563,12 @@
   // 「今効いている設定」の一覧を作る
   function buildMeterList(w) {
     const items = [];
-    const isSp = spQuery.matches;
+    const isPc = pcQuery.matches;
 
-    // (1) メディアクエリ
-    items.push('@media (max-width: ' + BREAKPOINT + 'px) → <b>' +
-      (isSp ? 'あてはまる ✅（スマホ用CSSが効いている）' : 'あてはまらない ⬜') + '</b>');
+    // (1) メディアクエリ（スマホファーストなので min-width）
+    items.push('@media (min-width: ' + PC_MIN + 'px) → <b>' +
+      (isPc ? 'あてはまる ✅（スマホ用の基本 ＋ PC用の追加分が効いている）'
+            : 'あてはまらない ⬜（スマホ用の基本のCSSだけが効いている）') + '</b>');
 
     if (state.nocss) {
       items.push('<b>※ 今は「① CSSをオフ」中なので、下の数値は変化しません</b>');
@@ -589,7 +595,7 @@
       items.push('趣味カード auto-fit → <b>' + (n > 0 ? n + '列' : 'grid なし') + '</b>');
     }
 
-    // (4) プロフィール：700px を境に 2列 ⇔ 1列
+    // (4) プロフィール：基本は1列、701px以上で2列
     const profile = document.querySelector('.profile');
     if (profile) {
       const n = parseTracks(window.getComputedStyle(profile).gridTemplateColumns).length;
@@ -610,7 +616,7 @@
     if (!state.responsive) return; // ⑤がOFFなら何もしない
 
     const w = window.innerWidth;     // 今の画面の幅
-    const isSp = spQuery.matches;    // 700px以下かどうか
+    const isSp = !pcQuery.matches;   // 701px以上でない（＝700px以下）かどうか
     const pct = meterPercent(w);
 
     meterPart('width').textContent = w;
@@ -626,12 +632,12 @@
     meterPart('list').innerHTML = buildMeterList(w);
   }
 
-  // 700px の境目をまたいだ瞬間に、お知らせを出す
-  spQuery.addEventListener('change', function (event) {
+  // 700px / 701px の境目をまたいだ瞬間に、お知らせを出す
+  pcQuery.addEventListener('change', function (event) {
     if (!state.responsive) return;
     showToast(event.matches
-      ? '📱 ' + BREAKPOINT + 'px 以下になりました → スマホ用のCSSが効き始めました'
-      : '💻 ' + (BREAKPOINT + 1) + 'px 以上になりました → PC用のレイアウトに戻りました');
+      ? '💻 ' + PC_MIN + 'px 以上になりました → @media の中の PC用CSSが追加されました'
+      : '📱 ' + (PC_MIN - 1) + 'px 以下になりました → スマホ用の基本のCSSだけになりました');
   });
 
 
